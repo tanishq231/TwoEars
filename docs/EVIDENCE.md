@@ -1,0 +1,232 @@
+# Codex Evidence Pack — TwoEars
+
+This file records only work and checks that have actually happened. The feature specification is a draft and does not prove implementation or hardware behavior. A local Git repository may contain commits without a GitHub URL; hosted commit links remain `None` until pushed.
+
+## Stage summary
+
+| Stage | Model | Reasoning level | Status | Commit link |
+|---|---|---|---|---|
+| Understand | GPT-6 | Unknown / not exposed | Complete | None |
+| Plan | GPT-6 | Unknown / not exposed | Complete | None |
+| Build | GPT-6 | Unknown / not exposed | Complete | None |
+| Test | GPT-6 | Unknown / not exposed | In progress (G2/G3 hardware check pending) | None |
+| Review | GPT-6 | Unknown / not exposed | Complete | None |
+| Document | GPT-6 | Unknown / not exposed | Complete | None |
+| Ship | GPT-6 | Unknown / not exposed | In progress (local repository preparation) | None |
+| Automate | GPT-6 | Unknown / not exposed | Not started | None |
+
+## Understand
+
+- **Task:** Read the complete supplied feature specification and identify the current authorized gate and constraints.
+- **Exact prompt:** “Read TwoEars-Feature-Specification.md fully before doing anything. TwoEars is a Windows app that plays one laptop's sound on two audio devices. I am building it solo, in one week. STEP 1: Create AGENTS.md from the specification, including all the rules below. STEP 2: Create docs/EVIDENCE.md as my Codex Evidence Pack. Use it instead of the EVIDENCE.md named in the specification. - Add a summary table: Stage | Model | Reasoning level | Status | Commit link - Add a section for each stage: Understand, Plan, Build, Test, Review, Document, Ship, Automate - Each section records: task, exact prompt, model, reasoning level, why it was chosen, result, how it was checked, problems and fixes, commit link - Mark unstarted stages “Not started” STEP 3: Build only gate G1: a console program that lists my audio output devices, captures the default one with WASAPI loopback and plays it on a second device I choose. Never play it back to the captured device. RULES - Stop after G1 and tell me how to run and test it. - Do not build any UI until I confirm G1 passed. - Never invent results, tests, models or links. - Never say something works on hardware unless I have confirmed it. - If you don't know the model or reasoning level, ask me. - Update docs/EVIDENCE.md after every task. - After each task, list changed files and suggest a commit message.”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** User directed this work; model family is identified by the runtime. No reasoning-level label is exposed, so the user was asked how to record it and chose “unknown / not exposed.”
+- **Result:** Specification read in full. G1 was initially authorized; the user later confirmed it works and requested the UI. Open specification decisions remain unresolved unless the user's prompt explicitly supplies them.
+- **How checked:** Read the complete file at `C:\Users\tanis\Downloads\TwoEars-Feature-Specification.md`.
+- **Problems and fixes:** The spec's evidence filename is replaced with `docs/EVIDENCE.md` per user instruction. The spec does not give the runtime reasoning level; recorded as unknown per user choice.
+- **Commit link:** None.
+
+## Plan
+
+- **Task:** Translate the draft specification and user updates into repository guidance and a gate-scoped implementation plan.
+- **Exact prompt:** “ok this is working now lets move to application ui”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** To honor the user's gate confirmation, apply the requested classic UI style, and keep work within G2 while preserving same-device protection.
+- **Result:** The user confirmed G1 works. Planned and built G2 only: a classic WinForms interface with device display, selection, and Start/Stop.
+- **How checked:** Compared the plan to specification §§2, 7, 8 and 10 and the explicit user constraints.
+- **Problems and fixes:** The workspace has no Git repository, so there is no commit link. A project-specific template `.csproj.user` file was removed because it referenced the deleted template form.
+- **Commit link:** None.
+
+## Build
+
+- **Task:** Create `AGENTS.md`, `docs/EVIDENCE.md`, and the G1 console program.
+- **Exact prompt:** “STEP 3: Build only gate G1: a console program that lists my audio output devices, captures the default one with WASAPI loopback and plays it on a second device I choose. Never play it back to the captured device.”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The requested build target is a minimal, reviewable proof of the first gate.
+- **Result:** Created `TwoEars.G1`, a .NET 10 console program that lists active render devices, identifies the default multimedia output as source, captures it with `WasapiLoopbackCapture`, and plays to a different chosen endpoint. It refuses source selection by comparing endpoint IDs, uses a two-second `BufferedWaveProvider` with overflow discard, and resamples to the target endpoint's mix format when needed. UI and later gates were not implemented.
+- **How checked:** `dotnet build TwoEars.G1\TwoEars.G1.csproj --no-restore` succeeded with 0 warnings and 0 errors after the final code change. This is compile validation only; the program was not run against hardware.
+- **Problems and fixes:** The initial NuGet restore failed because the restricted environment could not resolve `api.nuget.org`. An elevated `dotnet restore` succeeded, after which the build completed. No Git repository exists at workspace root; no commit link is available.
+- **Commit link:** None.
+
+### G2 application UI
+
+- **Task:** Build a classic WinForms interface that shows the source and second active output, with device refresh, selection, Start, and Stop.
+- **Exact prompt:** “can you give me ui for this make modern and user friendly also their should be interface to show the two devices connected”; “dont make it look to much like ai”; “a classic theme will do”; “ok this is working now lets move to application ui”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The user confirmed G1 and requested the application UI; the specification defines G2 as UI Start/Stop.
+- **Result:** Added `TwoEars.App` (WinForms) and `TwoEars.Core` device/audio services. The UI lists the default source and other active outputs, shows connection status, refreshes devices, and starts/stops a bounded WASAPI loopback relay. Volume and delay controls were not added.
+- **How checked:** `dotnet build TwoEars.App\TwoEars.App.csproj --no-restore` succeeded with 0 warnings and 0 errors.
+- **Problems and fixes:** NuGet restore succeeded before compiling. Hardware use of this UI has not yet been tested by the user.
+- **Commit link:** None.
+
+### G2 refresh and visual polish
+
+- **Task:** Fix the output picker showing record debug text instead of device names, clarify refresh errors, and refine the classic UI.
+- **Exact prompt:** “When I refresh I get this Audio something something fix that issue and also ui looks too simple make it new gen classic”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The screenshot showed unusable picker labels and the user asked for a more polished classic appearance.
+- **Result:** `AudioOutputDevice.ToString()` now returns its friendly name, and the picker explicitly formats device entries by `Name`. The interface now uses a navy header, clear source/destination cards, stronger spacing and typography, and a visible status area. Refresh errors distinguish Windows permission and COM failures.
+- **How checked:** Reviewed the binding and error formatting paths. `dotnet build TwoEars.App\TwoEars.App.csproj --no-restore` succeeded with 0 warnings and 0 errors.
+- **Problems and fixes:** The screenshot showed “Found 3 active output devices” rather than an error, so the actual refresh error text was not available. Fixed the visible dropdown issue and made future refresh errors clearer; any separate recurring error still needs its exact text.
+- **Commit link:** None.
+
+### G2 latency adjustment
+
+- **Task:** Reduce app-requested capture and playback buffering after the user reported delay on both outputs.
+- **Exact prompt:** “Their is a bit of a delay in both output devices check that how to fix”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The user reported audible latency; the relay requested 100 ms for capture and playback, so lowering these requests may reduce app-added delay on the copied stream.
+- **Result:** Loopback capture now requests a 50 ms buffer and destination playback requests 40 ms. The source output still plays directly through Windows; only the selected second output is played by the app. Lower requests may cause dropouts on some drivers, and neither setting guarantees end-to-end or Bluetooth synchronization.
+- **How checked:** Reviewed NAudio's WASAPI latency documentation and Microsoft WASAPI latency guidance; compiled to a separate output folder because the running app locked its regular output DLL. Build succeeded with 0 warnings and 0 errors.
+- **Problems and fixes:** The loopback capture type did not expose a custom buffer-length constructor, so a small `WasapiCapture` subclass applies the loopback flag and requested capture buffer length. The running app prevented replacing its DLL; compiling to `.codetemp\buildcheck` avoided interrupting it.
+- **Commit link:** None.
+
+### G2 device order
+
+- **Task:** Put the second-device card on the left and the default source card on the right, with the route arrow pointing toward the second device.
+- **Exact prompt:** “can we change the sequence of the audio device like 1 and 2nd means Headphones m2 can go to other side”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The user asked to move Headphones (M-142) to the opposite side of the route display.
+- **Result:** Swapped the card positions and arrow direction. Device roles and audio routing remain unchanged: Windows default is still the source; the selected distinct endpoint is still the second device.
+- **How checked:** Reviewed the updated layout control order and verified it builds with 0 warnings and 0 errors in a separate output folder.
+- **Problems and fixes:** The open app holds its regular output DLL, so compilation used `.codetemp\buildcheck`. The user must close the old app before launching the updated source build.
+- **Commit link:** None.
+
+### G2 selectable source and second device
+
+- **Task:** Let the user select both the first/source output and the second output, rather than only changing their visual positions.
+- **Exact prompt:** “undo the changes”; “what I want is user should be able to decide 1st and second device”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The user clarified that “other side” meant choosing which active endpoint is first and which is second.
+- **Result:** Added a picker to each device card. The first defaults to Windows' current default but can be changed. The second picker excludes the first selection, and Start requires two distinct active devices. The first card reminds users that Windows audio must be playing through that endpoint. The second-device card is on the left and the first-device card is on the right.
+- **How checked:** Reviewed selection preservation and filtering logic; build succeeded with 0 warnings and 0 errors in a separate output folder.
+- **Problems and fixes:** The app currently open by the user locks its normal build DLL, so compilation used the separate output directory. The user needs to close the old window before running the updated app.
+- **Commit link:** None.
+
+### G2 confirm device-card positions
+
+- **Task:** Check that the second device is displayed on the left and the first device on the right.
+- **Exact prompt:** “right side should have 1st device and left have second device”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The user specified the desired display order.
+- **Result:** The current screenshot and layout code already match: second device on the left, first/source device on the right, with the arrow pointing from source to second. No application code change was needed.
+- **How checked:** Read the device row in `MainForm.cs` and compared the control order to the screenshot supplied by the user.
+- **Problems and fixes:** Corrected the prior evidence description, which had incorrectly said the cards were in first-then-second visual order.
+- **Commit link:** None.
+
+### G2 final device-card order
+
+- **Task:** Set the first device on the left and the second device on the right.
+- **Exact prompt:** “sorry I mean left side 1st and right 2nd device”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The user clarified the intended order after the prior position request.
+- **Result:** Restored the first/source card on the left, second-device card on the right, and a right-pointing route arrow.
+- **How checked:** Reviewed the updated control order; `dotnet build TwoEars.App\TwoEars.App.csproj --no-restore -p:OutDir=D:\\TwoEars\\.codetemp\\buildcheck\\` succeeded with 0 warnings and 0 errors.
+- **Problems and fixes:** The open app may still show the previous layout until closed and restarted.
+- **Commit link:** None.
+
+### G2 source warning, latency, volume, and app logo
+
+- **Task:** Address the reported silent first-device selection, reduce app-requested delay, add a second-device volume slider, and change the application logo.
+- **Exact prompt:** “When I click on system speaker as a first choice their is no audio means if I select my systems speaker as 1st choice I am not able to hear any audio. System speaker only works when they are 2nd choice. 2. Their should be no audio delay in both the audio devices. 3. Their should be slider for second device for audio control.”; “also change application logo”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The user reported a source-selection problem and explicitly requested lower delay, second-output volume control, and new app branding. The user chose to keep Windows' default output unchanged and show a warning instead of switching it automatically.
+- **Result:** First device still defaults to Windows' current output, but may be changed. When it differs from the Windows default, the UI warns with the default device name that audio may be routed elsewhere. Capture/render buffer requests were lowered to 20 ms. Added a live second-device volume slider backed by `WasapiOut.Volume`. Replaced the “2” tile and generic title-bar mark with a code-drawn headphone logo.
+- **How checked:** Reviewed device-selection warning and volume path; compiled the app to `.codetemp\\buildcheck` with 0 warnings and 0 errors. The user's screenshot showed Speaker selected first and a warning that it was not the Windows default. No hardware latency or volume test was performed.
+- **Problems and fixes:** The app leaves Windows routing unchanged as requested, so it does not detect per-app audio routing or prove that the selected first endpoint is actively receiving sound. Driver buffering and Bluetooth transport can add latency; 20 ms values are requests, not guarantees, and may cause dropouts on some devices.
+- **Commit link:** None.
+
+### G2 first-device routing behavior
+
+- **Task:** Make a non-default first device, such as the laptop speaker, receive Windows audio when selected.
+- **Exact prompt:** “no I want the system speaker to work not the warning”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The user rejected a warning-only response and asked for the selected first device to work as the actual source.
+- **Result:** On Start, TwoEars temporarily sets the selected first output as Windows' default for Console, Multimedia, and Communications, then captures it. On Stop or app exit, it restores the previous defaults if they still point to the device TwoEars selected. A different output selected manually while the app runs is left unchanged. The second-device slider changes the live WASAPI playback stream volume. The app title bar and header use the new headphone logo.
+- **How checked:** Verified the temporary route/restore path and compiled the app to `.codetemp\\buildcheck` with 0 warnings and 0 errors. The user still needs to confirm actual routing, restoration, volume response, and latency on hardware.
+- **Problems and fixes:** Windows output switching uses the commonly used `IPolicyConfig::SetDefaultEndpoint` COM interface (CLSID `870af99c-171d-4f9e-af0d-e63df40c2bc9`, interface `f8679f50-850a-41cf-9c72-430f290290c8`), which is not a documented public Windows API. If it fails on the user's Windows build, the app should display the error and preserve the previous output.
+- **Commit link:** None.
+
+### G2 selected first-device behavior correction
+
+- **Task:** Ensure the chosen first device receives the Windows audio stream instead of only displaying a warning.
+- **Exact prompt:** “no I want the system speaker to work not the warning”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** This latest instruction supersedes the earlier preference to leave the Windows output unchanged and warn.
+- **Result:** The selected first device is temporarily made the Windows default when Start is pressed, and the previous defaults are restored at Stop/exit if TwoEars still owns the route. Cleanup now clears disposed audio state before attempting route restoration, so a restoration error does not leave the relay falsely marked as running.
+- **How checked:** Source review and a successful `dotnet build TwoEars.App\TwoEars.App.csproj --no-restore -p:OutDir=D:\\TwoEars\\.codetemp\\buildcheck\\` (0 warnings, 0 errors). No hardware routing test was performed.
+- **Problems and fixes:** Earlier evidence recorded the user’s prior “keep Windows output unchanged and warn” answer. That behavior was replaced after the user's latest correction. The Windows default switch uses the undocumented `IPolicyConfig` COM interface and still requires validation on the user's machine.
+- **Commit link:** None.
+
+## Test
+
+- **Task:** Record G1 user confirmation and await the user's G2 hardware check.
+- **Exact prompt:** “ok this is working now lets move to application ui”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** Gate progression requires confirmation of hardware behavior. The user confirmed G1, and G2 now needs its own check.
+- **Result:** User reported G1 “is working now,” that a system speaker selected first was silent, and requested working first-device routing, no delay, and a second-device volume slider. The selected first output now temporarily becomes the Windows default. Fixes compiled but are unverified on hardware.
+- **How checked:** User report only. No runtime or hardware latency measurement was performed by Codex; compile validation is recorded under Build.
+- **Problems and fixes:** Changed from warning-only to temporarily switching Windows defaults for the selected first device, lowered requested buffers, and added the second-device slider. User hardware check should confirm source signal, output restoration, volume response, and whether remaining delay is between devices or relative to video/source.
+- **Commit link:** None.
+
+## Review
+
+- **Task:** Review G1 and G2 source for device separation, bounded buffering, UI gating, and cleanup.
+- **Exact prompt:** “Never play it back to the captured device.”; “a classic theme will do”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** Same-device output could create feedback; a bounded buffer and cleanup are explicit project requirements.
+- **Result:** G1 and G2 reject matching source and destination IDs. The relay uses a two-second buffer, requests 20 ms capture/playback buffers, resamples when formats differ, exposes destination stream volume, and releases resources on Stop/disposal. The UI lets users choose both roles, warns when the first is not the Windows default, and exposes a second-device volume slider.
+- **How checked:** Read `MainForm`, `WasapiLoopbackRelay`, the device catalog, and logo code; checked ID validation, selection filtering, volume binding, warning state, and cleanup. Source review does not prove hardware behavior.
+- **Problems and fixes:** Disconnect handling and Windows default-device changes while playing remain later-gate work. The user still needs to confirm the updated picker and refresh behavior on their devices.
+- **Commit link:** None.
+
+## Document
+
+- **Task:** Create and update project instructions and the evidence pack with the user's gate confirmation and G2 build record.
+- **Exact prompt:** “STEP 1: Create AGENTS.md from the specification, including all the rules below. STEP 2: Create docs/EVIDENCE.md as my Codex Evidence Pack. Use it instead of the EVIDENCE.md named in the specification. - Add a summary table: Stage | Model | Reasoning level | Status | Commit link - Add a section for each stage: Understand, Plan, Build, Test, Review, Document, Ship, Automate - Each section records: task, exact prompt, model, reasoning level, why it was chosen, result, how it was checked, problems and fixes, commit link - Mark unstarted stages “Not started””
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** These documents make scope, gate boundaries, and actual evidence explicit for solo development.
+- **Result:** Updated `AGENTS.md` and `docs/EVIDENCE.md` to record temporary Windows output routing, restoration behavior, the second-device volume slider, lower buffer requests, and the app logo.
+- **How checked:** Checked the evidence table for all eight stages and confirmed Ship/Automate remain `Not started`; recorded compile and hardware states separately.
+- **Problems and fixes:** No commit exists; evidence uses `None` rather than an invented link. G2 hardware check remains pending.
+- **Commit link:** None.
+
+## Ship
+
+- **Task:** Prepare the local project for the public GitHub repository required by the competition.
+- **Exact prompt:** “create a github repo use” (user prompt as received).
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The user asked to create a GitHub repository immediately after discussing the competition's submission requirements, which specify a public repo with commit history, `AGENTS.md`, and `README.md`.
+- **Result:** Added a README with source run/build commands and explicit project/hardware status, plus a `.gitignore` for generated build and editor files. Initialized a local Git repository and created initial commit `fa0519d` (`Prepare TwoEars for GitHub submission`). GitHub publication remains pending confirmation because it will make the project's source and records publicly accessible. No GitHub CLI or configured GitHub connector was found during inspection.
+- **How checked:** Inspected the workspace file list, confirmed generated `.codetemp`, `.vs`, `bin`, and `obj` paths are excluded by `.gitignore`, and verified the local root commit contains 18 intended source/document files. No remote repository or hosted commit link exists yet.
+- **Problems and fixes:** The workspace had no Git repository. The competition context indicates public visibility, but publishing files is a public exposure action; requested user confirmation before that external step.
+- **Commit link:** None.
+
+## Automate
+
+- **Task:** Not started.
+- **Exact prompt:** Not started.
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** Not started; no automation requested for G1.
+- **Result:** Not started.
+- **How checked:** Not started.
+- **Problems and fixes:** Not started.
+- **Commit link:** None.
