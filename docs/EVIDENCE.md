@@ -8,12 +8,12 @@ This file records only work and checks that have actually happened. The feature 
 |---|---|---|---|---|
 | Understand | GPT-6 | Unknown / not exposed | Complete | None |
 | Plan | GPT-6 | Unknown / not exposed | Complete | None |
-| Build | GPT-6 | Unknown / not exposed | Complete | None |
+| Build | GPT-6 | Unknown / not exposed | Complete (self-contained EXE published locally) | None |
 | Test | GPT-6 | Unknown / not exposed | In progress (G2/G3 hardware check pending) | None |
 | Review | GPT-6 | Unknown / not exposed | Complete | None |
-| Document | GPT-6 | Unknown / not exposed | Complete | None |
-| Ship | GPT-6 | Unknown / not exposed | In progress (public repo pushed; release still pending) | [8bd6da2](https://github.com/tanishq231/TwoEars/commit/8bd6da2) |
-| Automate | GPT-6 | Unknown / not exposed | Not started | None |
+| Document | GPT-6 | Unknown / not exposed | Complete (download page prepared; deployment pending) | None |
+| Ship | GPT-6 | Unknown / not exposed | In progress (EXE built locally; release/page deployment pending) | [8bd6da2](https://github.com/tanishq231/TwoEars/commit/8bd6da2) |
+| Automate | GPT-6 | Unknown / not exposed | In progress (release and Pages workflows authored; not run) | None |
 
 ## Understand
 
@@ -49,6 +49,18 @@ This file records only work and checks that have actually happened. The feature 
 - **Result:** Created `TwoEars.G1`, a .NET 10 console program that lists active render devices, identifies the default multimedia output as source, captures it with `WasapiLoopbackCapture`, and plays to a different chosen endpoint. It refuses source selection by comparing endpoint IDs, uses a two-second `BufferedWaveProvider` with overflow discard, and resamples to the target endpoint's mix format when needed. UI and later gates were not implemented.
 - **How checked:** `dotnet build TwoEars.G1\TwoEars.G1.csproj --no-restore` succeeded with 0 warnings and 0 errors after the final code change. This is compile validation only; the program was not run against hardware.
 - **Problems and fixes:** The initial NuGet restore failed because the restricted environment could not resolve `api.nuget.org`. An elevated `dotnet restore` succeeded, after which the build completed. No Git repository exists at workspace root; no commit link is available.
+- **Commit link:** None.
+
+### G6 self-contained Windows executable
+
+- **Task:** Produce a single-file Windows x64 executable that users can download and launch without separately installing .NET.
+- **Exact prompt:** “I want this program to be in .exe format and then when user can visit that webpage download the program and run directly no need to run all those commands”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** A self-contained executable directly supports the user's requested no-terminal download experience and the specification's G6 release direction.
+- **Result:** Published `artifacts/publish/TwoEars-win-x64.exe` using .NET single-file, self-contained `win-x64` settings. File size is 51,919,867 bytes. It is excluded from Git by `.gitignore`; the release workflow rebuilds and uploads it as an asset. No release has been created yet.
+- **How checked:** `dotnet publish TwoEars.App\TwoEars.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true --output .\artifacts\publish` completed successfully. Inspected output; it contains the renamed EXE and PDB sidecars, while only the EXE is configured for release upload. The executable was not launched or verified on another PC.
+- **Problems and fixes:** The sandboxed publish first failed because NuGet was unreachable; the network-enabled retry restored dependencies and completed. The app has not been code signed or hardware validated as a release build.
 - **Commit link:** None.
 
 ### G2 application UI
@@ -203,8 +215,20 @@ This file records only work and checks that have actually happened. The feature 
 - **Reasoning level:** Unknown / not exposed.
 - **Why chosen:** These documents make scope, gate boundaries, and actual evidence explicit for solo development.
 - **Result:** Updated `AGENTS.md` and `docs/EVIDENCE.md` to record temporary Windows output routing, restoration behavior, the second-device volume slider, lower buffer requests, and the app logo.
-- **How checked:** Checked the evidence table for all eight stages and confirmed Ship/Automate remain `Not started`; recorded compile and hardware states separately.
-- **Problems and fixes:** No commit exists; evidence uses `None` rather than an invented link. G2 hardware check remains pending.
+- **How checked:** Checked all eight stage sections and kept pending hardware and publication work distinct from local compile/package results.
+- **Problems and fixes:** No new commit link exists for this current page/workflow task yet. G2 hardware check remains pending.
+- **Commit link:** None.
+
+### One-page download guide
+
+- **Task:** Create the user's one-page instructions and connect its download button to the upcoming executable release asset.
+- **Exact prompt:** “now I want a one page webpage with instruction I want this program to be in .exe format and then when user can visit that webpage download the program and run directly no need to run all those commands”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** A focused static download page provides instructions and a direct EXE download path without requiring end users to use command-line tools.
+- **Result:** Added `docs/index.html` with connect, download, choose devices, and start steps; it links to the latest GitHub Release asset `TwoEars-win-x64.exe`, explains Windows output switching, Bluetooth delay, lack of code signing, and hardware-test limits. The page source is ready but not live, and the release URL will serve a file only after the first release exists.
+- **How checked:** Reviewed the HTML/CSS structure and link targets against the repository name and the release workflow's asset filename. GitHub Pages has not been enabled or deployed; no live page was checked.
+- **Problems and fixes:** The one-page page source alone cannot host the binary. Connected its button to the GitHub Releases latest-asset route and added a workflow that will attach that asset.
 - **Commit link:** None.
 
 ## Ship
@@ -219,14 +243,26 @@ This file records only work and checks that have actually happened. The feature 
 - **Problems and fixes:** The workspace initially had no Git repository or GitHub CLI. Created local Git metadata and used the repository URL visible in the user's screenshot to configure the remote; the user performed the push.
 - **Commit link:** [8bd6da2](https://github.com/tanishq231/TwoEars/commit/8bd6da2)
 
-## Automate
+### Downloadable app and website delivery
 
-- **Task:** Not started.
-- **Exact prompt:** Not started.
+- **Task:** Prepare a public website and release pipeline so visitors can download and launch TwoEars without using commands.
+- **Exact prompt:** “now I want a one page webpage with instruction I want this program to be in .exe format and then when user can visit that webpage download the program and run directly no need to run all those commands”
 - **Model:** GPT-6.
 - **Reasoning level:** Unknown / not exposed.
-- **Why chosen:** Not started; no automation requested for G1.
-- **Result:** Not started.
-- **How checked:** Not started.
-- **Problems and fixes:** Not started.
+- **Why chosen:** This is the next Ship deliverable requested by the user and listed in the specification.
+- **Result:** Built the self-contained EXE locally and added the download page plus workflows in local commit `5bdda84` (`Add TwoEars download page and Windows release workflow`). Publishing the website and release to the public repository is not yet done.
+- **How checked:** Local publish succeeded and output inspected; repository workflows are source-reviewed only. No GitHub Actions workflow, release, or Pages deployment has run.
+- **Problems and fixes:** NuGet network access was initially unavailable, then restore succeeded with network-enabled execution. GitHub Pages needs its source set to GitHub Actions in repository Settings before deployment; official setup instructions require selecting that source ([GitHub Pages docs](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)). Local commit `5bdda84` has not been pushed, so no hosted link exists for it yet.
+- **Commit link:** None.
+
+## Automate
+
+- **Task:** Automate publishing the one-page download site on pushes to `main` and creating an EXE release on version tags.
+- **Exact prompt:** “now I want a one page webpage with instruction I want this program to be in .exe format and then when user can visit that webpage download the program and run directly no need to run all those commands”
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** Automated site deployment and tagged releases support the requested public download flow and avoid manual binary packaging for each release.
+- **Result:** Added `.github/workflows/publish-pages.yml` (deploys `docs/` via GitHub Pages on relevant `main` pushes) and `.github/workflows/create-release.yml` (publishes a self-contained `win-x64` executable and creates a GitHub Release on `v*` tags). Neither workflow has been run yet.
+- **How checked:** Reviewed workflow triggers, minimum requested GitHub permissions, artifact path and filename, release API upload path, and documented action versions. Committed the workflows as local commit `5bdda84`; GitHub has not parsed or executed them yet.
+- **Problems and fixes:** The Pages workflow requires repository Pages source `GitHub Actions`; it has not been enabled. The first tagged release is also pending.
 - **Commit link:** None.

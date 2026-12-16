@@ -1,0 +1,55 @@
+name: Build and publish Windows app
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish self-contained single-file app
+        shell: pwsh
+        run: >-
+          dotnet publish .\TwoEars.App\TwoEars.App.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          --output .\artifacts\publish
+      - name: Name release executable
+        shell: pwsh
+        run: Move-Item .\artifacts\publish\TwoEars.App.exe .\artifacts\publish\TwoEars-win-x64.exe
+      - name: Create GitHub release and upload executable
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $headers = @{
+            Authorization = "Bearer $env:GITHUB_TOKEN"
+            Accept = 'application/vnd.github+json'
+            'X-GitHub-Api-Version' = '2022-11-28'
+          }
+          $tag = $env:GITHUB_REF_NAME
+          $releaseBody = @{
+            tag_name = $tag
+            name = "TwoEars $tag"
+            generate_release_notes = $true
+            draft = $false
+            prerelease = $false
+          } | ConvertTo-Json
+          $release = Invoke-RestMethod -Method Post -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/releases" -Headers $headers -ContentType 'application/json' -Body $releaseBody
+          $uploadUri = "https://uploads.github.com/repos/$env:GITHUB_REPOSITORY/releases/$($release.id)/assets?name=TwoEars-win-x64.exe"
+          Invoke-RestMethod -Method Post -Uri $uploadUri -Headers $headers -ContentType 'application/octet-stream' -InFile '.\artifacts\publish\TwoEars-win-x64.exe' | Out-Null

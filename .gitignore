@@ -2,6 +2,7 @@
 **/obj/
 .vs/
 .codetemp/
+artifacts/
 *.user
 *.suo
 *.cache
