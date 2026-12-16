@@ -2,20 +2,46 @@
 
 TwoEars is a Windows app that captures audio from one output device and plays a copy through a second output device. Audio processing is local and is not saved.
 
+## Folder map
+
+```text
+TwoEars/
+├── TwoEars.sln                    Open all projects in Visual Studio
+├── TwoEars.App/                   Windows desktop interface
+├── TwoEars.Core/                  Audio routing and device code
+├── TwoEars.G1/                    Original console proof of concept
+├── docs/                          Codex Evidence Pack and project records
+├── site/                          One-page visitor download website
+├── .github/workflows/             Windows release automation
+├── netlify.toml                   Netlify publish folder configuration
+├── AGENTS.md                      Project rules and development scope
+└── README.md                      Project overview and instructions
+```
+
+Local-only folders such as `.vs/` (Visual Studio cache), `.codetemp/` (temporary build checks), and `artifacts/` (locally published app) are generated during development and ignored by Git. They are not source code.
+
+## Netlify website
+
+Connect this GitHub repository in Netlify. The included `netlify.toml` sets `site/` as the publish directory; no build command is needed. Netlify will publish `site/index.html` and redeploy when the connected branch is updated.
+
+For manual drag-and-drop deployment, upload the contents of `site/` (currently just `index.html`). `docs/EVIDENCE.md` stays in the repository and is not part of the site upload.
+
 ## Current status
 
 - G1 console prototype: the user reported that it works on their hardware.
 - WinForms app: implemented; first-device routing, output restoration, second-device volume, and latency still need the user's hardware check.
 - Windows default output switching uses an undocumented Windows COM interface. Verify it on the target Windows system before relying on it.
-- No release package is available yet.
+- The `v0.1.0` GitHub Release contains a self-contained `win-x64` executable.
+- Netlify files are prepared locally but the site is not published until the app's hardware check is complete.
+- Use [the hardware check](docs/HARDWARE-CHECKLIST.md) before treating current app behavior as verified.
 
 ## Download for regular users
 
-When the first GitHub Release has been published, the single-file app download will be available at:
+Download the latest single-file app release here:
 
 `https://github.com/tanishq231/TwoEars/releases/latest/download/TwoEars-win-x64.exe`
 
-The one-page user guide is in [`docs/index.html`](docs/index.html). After GitHub Pages is enabled for this repository, it will be available at `https://tanishq231.github.io/TwoEars/`.
+The one-page user guide is in [`site/index.html`](site/index.html) and is configured for Netlify deployment.
 
 ## Requirements
 
