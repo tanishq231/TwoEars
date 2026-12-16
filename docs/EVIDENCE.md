@@ -12,7 +12,7 @@ This file records only work and checks that have actually happened. The feature 
 | Test | GPT-6 | Unknown / not exposed | In progress (G2/G3 hardware check pending) | None |
 | Review | GPT-6 | Unknown / not exposed | Complete | None |
 | Document | GPT-6 | Unknown / not exposed | Complete | None |
-| Ship | GPT-6 | Unknown / not exposed | In progress (local repository preparation) | None |
+| Ship | GPT-6 | Unknown / not exposed | In progress (public repo pushed; release still pending) | [8bd6da2](https://github.com/tanishq231/TwoEars/commit/8bd6da2) |
 | Automate | GPT-6 | Unknown / not exposed | Not started | None |
 
 ## Understand
@@ -210,14 +210,14 @@ This file records only work and checks that have actually happened. The feature 
 ## Ship
 
 - **Task:** Prepare the local project for the public GitHub repository required by the competition.
-- **Exact prompt:** “create a github repo use” (user prompt as received).
+- **Exact prompt:** “create a github repo use”; later the user confirmed “I have pushed the repo”.
 - **Model:** GPT-6.
 - **Reasoning level:** Unknown / not exposed.
 - **Why chosen:** The user asked to create a GitHub repository immediately after discussing the competition's submission requirements, which specify a public repo with commit history, `AGENTS.md`, and `README.md`.
-- **Result:** Added a README with source run/build commands and explicit project/hardware status, plus a `.gitignore` for generated build and editor files. Initialized a local Git repository and created initial commit `fa0519d` (`Prepare TwoEars for GitHub submission`). GitHub publication remains pending confirmation because it will make the project's source and records publicly accessible. No GitHub CLI or configured GitHub connector was found during inspection.
-- **How checked:** Inspected the workspace file list, confirmed generated `.codetemp`, `.vs`, `bin`, and `obj` paths are excluded by `.gitignore`, and verified the local root commit contains 18 intended source/document files. No remote repository or hosted commit link exists yet.
-- **Problems and fixes:** The workspace had no Git repository. The competition context indicates public visibility, but publishing files is a public exposure action; requested user confirmation before that external step.
-- **Commit link:** None.
+- **Result:** Added a README with source run/build commands and explicit project/hardware status, plus a `.gitignore` for generated build and editor files. Initialized a local Git repository and committed the project. The user confirmed pushing the repository publicly to `tanishq231/TwoEars`.
+- **How checked:** Inspected the workspace file list, confirmed generated `.codetemp`, `.vs`, `bin`, and `obj` paths are excluded by `.gitignore`, verified the local branch tracks `origin/main` with no ahead/behind indication, and confirmed the configured remote URL. The user confirmed the push. Release packaging and a live download site remain undone.
+- **Problems and fixes:** The workspace initially had no Git repository or GitHub CLI. Created local Git metadata and used the repository URL visible in the user's screenshot to configure the remote; the user performed the push.
+- **Commit link:** [8bd6da2](https://github.com/tanishq231/TwoEars/commit/8bd6da2)
 
 ## Automate
 
