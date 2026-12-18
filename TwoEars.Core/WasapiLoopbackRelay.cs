@@ -14,7 +14,7 @@ public sealed class WasapiLoopbackRelay : IAudioRelay
     private MMDevice? _source;
     private MMDevice? _destination;
     private WasapiCapture? _capture;
-    private BufferedWaveProvider? _buffer;
+    private RealtimeAudioBuffer? _buffer;
     private MediaFoundationResampler? _resampler;
     private WasapiOut? _playback;
     private volatile bool _stopRequested;
@@ -40,7 +40,7 @@ public sealed class WasapiLoopbackRelay : IAudioRelay
             MMDevice? source = null;
             MMDevice? destination = null;
             WasapiCapture? capture = null;
-            BufferedWaveProvider? buffer = null;
+            RealtimeAudioBuffer? buffer = null;
             MediaFoundationResampler? resampler = null;
             WasapiOut? playback = null;
             var routed = false;
@@ -57,12 +57,7 @@ public sealed class WasapiLoopbackRelay : IAudioRelay
                 _router.RouteTemporarily(sourceDeviceId);
                 routed = true;
                 capture = new LowLatencyLoopbackCapture(source, bufferMilliseconds: RequestedBufferMilliseconds);
-                buffer = new BufferedWaveProvider(capture.WaveFormat)
-                {
-                    DiscardOnBufferOverflow = true,
-                    BufferDuration = TimeSpan.FromSeconds(2),
-                    ReadFully = true
-                };
+                buffer = new RealtimeAudioBuffer(capture.WaveFormat, TimeSpan.FromMilliseconds(250));
                 if (!destination.AudioClient.MixFormat.Equals(capture.WaveFormat))
                 {
                     resampler = new MediaFoundationResampler(buffer, destination.AudioClient.MixFormat)
@@ -156,7 +151,7 @@ public sealed class WasapiLoopbackRelay : IAudioRelay
         WasapiCapture? capture;
         MMDevice? source;
         MMDevice? destination;
-        BufferedWaveProvider? buffer;
+        RealtimeAudioBuffer? buffer;
         MediaFoundationResampler? resampler;
         WasapiOut? playback;
         lock (_gate)
