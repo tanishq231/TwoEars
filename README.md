@@ -1,6 +1,6 @@
 # TwoEars
 
-TwoEars is a Windows desktop app that routes audio from one selected output (the source) to exactly one different output (the copy). Each device has its own volume control. Audio is processed locally and is not saved.
+TwoEars is a Windows desktop app that routes audio from one selected output (the source) to one different output (the copy). Each device has its own volume control. Audio is processed locally and is not saved.
 
 ## Features
 
@@ -35,9 +35,16 @@ dotnet test .\TwoEars.sln --configuration Release -m:1
 
 Tests cover distinct-device and Start-selection rules plus independent source/copy volume state. They do not exercise Windows audio hardware.
 
-## Test status
+## Known limits
 
-The user reports all project testing is complete and the app works, including testing the exact `v0.1.1` release executable on hardware. Device models and test durations were not provided; this is a user report, not an independent hardware measurement.
+- In the user's wired-headphone and Bluetooth-headphone test, the copy was about one second behind the source.
+- TwoEars does not currently have a delay control.
+- Windows default-output switching uses an undocumented Windows interface. Test it on this laptop and another laptop.
+- TwoEars does not guarantee synchronization or zero delay; Bluetooth transport latency depends on the device.
+
+## How TwoEars differs from Windows Shared Audio
+
+Windows Shared Audio uses compatible Bluetooth LE Audio accessories to share audio between two Bluetooth devices. TwoEars lets you choose one Windows output as the source and one different output as the copy, with independent volume controls; the copy can be a separate wired, USB, or Bluetooth output. Shared Audio's requirements depend on LE Audio support in the Windows device, drivers, and accessories. [Microsoft's Shared Audio overview](https://blogs.windows.com/windows-insider/2025/10/31/extending-bluetooth-le-audio-on-windows-11-with-shared-audio-preview/) · [LE Audio requirements](https://support.microsoft.com/en-us/windows/hardware/bluetooth/check-if-a-windows-11-device-supports-bluetooth-low-energy-audio).
 
 ## Download
 
@@ -45,7 +52,7 @@ Download the latest self-contained Windows release: [TwoEars-win-x64.exe](https:
 
 The visitor page is published at [twoears.netlify.app](https://twoears.netlify.app). The site is manually deployed and is not connected to GitHub for automatic deploys. To update it, upload only the contents of `site/`; `docs/EVIDENCE.md` is not part of the visitor site.
 
-The published app targets Windows 10/11 x64 and is packaged as a single file. The app requests low capture and playback buffer times, but this does not guarantee zero end-to-end delay or synchronization. Bluetooth transport latency depends on the device.
+The published app targets Windows 10/11 x64 and is packaged as a single file.
 
 ## Project layout
 
