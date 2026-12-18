@@ -12,8 +12,8 @@ This concise record covers the current two-device build, user-reported hardware 
 | Test | GPT-6 | unknown / not exposed | User reports hardware testing complete and working; solution build passed; no automated test project exists | 14be7b3 (local) |
 | Review | GPT-6 | unknown / not exposed | Complete for the two-device scope; hardware result is user-reported | 6badfd2 (local) |
 | Document | GPT-6 | unknown / not exposed | Two-device documentation and responsive Netlify page updated | 9f121fa (local) |
-| Ship | GPT-6 | unknown / not exposed | GitHub v0.1.0 release exists; new Netlify site created, current deploy pending | 649771b (release); b847da2 (local) |
-| Automate | GPT-6 | unknown / not exposed | GitHub release workflow succeeded; GitHub Pages job failed; Netlify deployment underway | 649771b (release) |
+| Ship | GPT-6 | unknown / not exposed | GitHub v0.1.0 release exists; Netlify production deploy is ready | 649771b (release); https://twoears.netlify.app |
+| Automate | GPT-6 | unknown / not exposed | GitHub release workflow succeeded; GitHub Pages job failed; Netlify reports production deploy ready | 649771b (release); https://twoears.netlify.app |
 
 Local commits are not necessarily pushed. The experimental multi-device work is preserved on `multi-device-experiment`; current `main` supports exactly one source and one copy.
 
@@ -89,8 +89,8 @@ Local commits are not necessarily pushed. The experimental multi-device work is 
 - **Exact prompt:** “also check github realease deployment and commit the code”; “we will deploy our app to netlify”.
 - **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
 - **Why chosen:** The user requested verification of the release and publication of the page after confirming hardware testing.
-- **Result:** GitHub release `v0.1.0` is published with `TwoEars-win-x64.exe` (49.5 MB), built from tag commit `649771b`. The release workflow succeeded. A new Netlify project `twoears` was created; its first deployment is pending.
-- **How checked:** [Release](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0), [successful release workflow](https://github.com/tanishq231/TwoEars/actions/runs/49806270579), [failed GitHub Pages workflow](https://github.com/tanishq231/TwoEars/actions/runs/49806198560). The Pages job reports that the Pages site was not found/enabled; Netlify is the selected host. Netlify project: https://app.netlify.com/projects/twoears.
+- **Result:** GitHub release `v0.1.0` is published with `TwoEars-win-x64.exe` (49.5 MB), built from tag commit `649771b`. Its release workflow succeeded. Netlify production deploy `6b25316e2c0beb2411f07caa` reports `ready` and contains the `index.html` page.
+- **How checked:** [Release](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0), [successful release workflow](https://github.com/tanishq231/TwoEars/actions/runs/49806270579), [failed GitHub Pages workflow](https://github.com/tanishq231/TwoEars/actions/runs/49806198560), [live Netlify site](https://twoears.netlify.app), and [Netlify project](https://app.netlify.com/projects/twoears). Netlify reports the deploy ready; the web fetch tool could not retrieve the public page, so page rendering was not independently verified here.
 - **Problems/fixes:** The GitHub Pages deployment failed because Pages was not configured. The user selected Netlify. The initial whole-repository deploy command was blocked by automatic review because it would transmit source/evidence beyond the site; the safer deployment packages only the public `site/` content.
 - **Commit link:** 9f121fa (local site); b847da2 (local Netlify ignore rule).
 
@@ -100,7 +100,7 @@ Local commits are not necessarily pushed. The experimental multi-device work is 
 - **Exact prompt:** “we will deploy our app to netlify”; original release workflow request: “I want this program to be in .exe format”.
 - **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
 - **Why chosen:** Release automation and a reproducible static-site publish directory are part of the delivery plan.
-- **Result:** `.github/workflows/create-release.yml` successfully produced the v0.1.0 release asset from tag `649771b`. `netlify.toml` points at `site/`; the first Netlify deploy is pending.
-- **How checked:** GitHub Actions release run succeeded; GitHub Pages run failed as recorded above. Netlify project was created; deployment will be verified from the live deploy result.
+- **Result:** `.github/workflows/create-release.yml` successfully produced the v0.1.0 release asset from tag `649771b`. A one-page Netlify production deployment reports ready.
+- **How checked:** GitHub Actions release run succeeded; GitHub Pages run failed as recorded above. Netlify deploy `6b25316e2c0beb2411f07caa` reports `ready` with `index.html`; web fetch did not retrieve the page.
 - **Problems/fixes:** Netlify Git/CLI connection is not linked to the repository; use a one-off deploy containing only the public site files.
 - **Commit link:** 649771b (release); current site commit recorded under Document.
