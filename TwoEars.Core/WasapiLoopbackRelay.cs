@@ -7,6 +7,8 @@ namespace TwoEars.Core;
 [SupportedOSPlatform("windows")]
 public sealed class WasapiLoopbackRelay : IAudioRelay
 {
+    private const int RequestedBufferMilliseconds = 20;
+
     private readonly object _gate = new();
     private readonly WindowsDefaultAudioRouter _router = new();
     private MMDevice? _source;
@@ -54,7 +56,7 @@ public sealed class WasapiLoopbackRelay : IAudioRelay
 
                 _router.RouteTemporarily(sourceDeviceId);
                 routed = true;
-                capture = new LowLatencyLoopbackCapture(source, bufferMilliseconds: 40);
+                capture = new LowLatencyLoopbackCapture(source, bufferMilliseconds: RequestedBufferMilliseconds);
                 buffer = new BufferedWaveProvider(capture.WaveFormat)
                 {
                     DiscardOnBufferOverflow = true,
@@ -69,7 +71,7 @@ public sealed class WasapiLoopbackRelay : IAudioRelay
                     };
                 }
 
-                playback = new WasapiOut(destination, AudioClientShareMode.Shared, true, 40);
+                playback = new WasapiOut(destination, AudioClientShareMode.Shared, true, RequestedBufferMilliseconds);
                 playback.Init(resampler ?? (IWaveProvider)buffer);
                 playback.Volume = _destinationVolume;
                 playback.PlaybackStopped += (_, args) =>
