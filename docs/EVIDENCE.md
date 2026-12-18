@@ -8,8 +8,8 @@ This file records only work and checks that have actually happened. The feature 
 |---|---|---|---|---|
 | Understand | GPT-6 | Unknown / not exposed | Complete | None |
 | Plan | GPT-6 | Unknown / not exposed | Complete | None |
-| Build | GPT-6 | unknown / not exposed | Complete (two-device reduction built; runtime behavior awaits user's hardware check) | 6badfd2 (local; not pushed) |
-| Test | GPT-6 | unknown / not exposed | Build passed; no test project exists; hardware check pending | 6badfd2 (local; not pushed) |
+| Build | GPT-6 | unknown / not exposed | Complete (two-device reduction and 20 ms buffer requests built; latency awaits user's hardware check) | 14d266c (local; not pushed) |
+| Test | GPT-6 | unknown / not exposed | Build passed; no test project exists; hardware check pending | 14d266c (local; not pushed) |
 | Review | GPT-6 | unknown / not exposed | Complete (two-device scope reviewed; hardware behavior not verified) | 6badfd2 (local; not pushed) |
 | Document | GPT-6 | unknown / not exposed | Complete (two-device instructions updated; site deployment pending) | 6badfd2 (local; not pushed) |
 | Ship | GPT-6 | Unknown / not exposed | In progress (v0.1.0 EXE release live; Netlify site held for hardware test) | [v0.1.0](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0) |
@@ -66,6 +66,18 @@ RULES — Build and run the tests. Report what passed and failed. Do not add new
 - **How checked:** Read the full specification, repository `AGENTS.md`, and evidence pack. Verified branch state and preservation commit. `dotnet build TwoEars.sln --no-restore -m:1 -nodeReuse:false -v:minimal -p:OutputPath=D:\TwoEars\artifacts\verify-solution\` succeeded with 0 warnings and 0 errors. `dotnet test TwoEars.sln --no-restore --no-build -m:1 -nodeReuse:false -v:normal` exited successfully, but the solution contains no test project, so no tests were discovered or executed. `git diff --check` passed.
 - **Problems and fixes:** The original in-place solution build could not overwrite a running `TwoEars.App.exe`; the user process was left untouched and the successful build used a separate output path. A first follow-up build found a missing destination-state field during UI editing; it was added and the solution then built cleanly. The runtime UI has not been visually or hardware tested in this turn.
 - **Commit link:** 6badfd2 (local; not pushed).
+
+### Lower requested audio buffers
+
+- **Task:** Reduce the requested capture and playback buffers to try to lower app-added latency on the two-device route.
+- **Exact prompt:** “Their is still delay in audio of both the connected devices”; “which choice will resolve the issue”; clarification: “Yes, without any delay”.
+- **Model:** GPT-6.
+- **Reasoning level:** unknown / not exposed (user-provided label).
+- **Why chosen:** Lowering capture and playback buffer requests may reduce app-added delay on both paths. A copy-only delay slider can only make the copy later, so it would not address overall latency on both devices.
+- **Result:** Changed the capture and playback buffer requests from 40 ms to 20 ms. This is a latency tuning attempt, not a guarantee; device and Windows latency remain hardware-dependent, and the smaller requests may cause dropouts. No delay slider was added.
+- **How checked:** `dotnet build TwoEars.sln --no-restore -m:1 -nodeReuse:false -v:minimal -p:OutputPath=D:\TwoEars\artifacts\verify-latency\` succeeded with 0 warnings and 0 errors. `dotnet test TwoEars.sln --no-restore --no-build -m:1 -nodeReuse:false -v:normal` exited successfully but ran no tests because the solution contains no test project. `git diff --check` passed. No hardware playback check has been run.
+- **Problems and fixes:** The previous 20 ms requests had been increased during the earlier multi-output experiment because they were considered aggressive for multiple streams. This change now applies to one copy only; the user must check for latency and dropouts on their devices.
+- **Commit link:** 14d266c (local; not pushed).
 
 ### Historical multi-output UI work (superseded on main)
 
@@ -306,6 +318,18 @@ RULES — Build and run the tests. Report what passed and failed. Do not add new
 - **Commit link:** None.
 
 ## Test
+
+### 20 ms buffer build and test attempt
+
+- **Task:** Build the solution with the reduced capture/playback buffer requests and run the available test command.
+- **Exact prompt:** “Their is still delay in audio of both the connected devices”; “which choice will resolve the issue”.
+- **Model:** GPT-6.
+- **Reasoning level:** unknown / not exposed (user-provided label).
+- **Why chosen:** The user asked which available change would address overall latency; the buffer request change was selected as the only option that may reduce app-added latency on both paths.
+- **Result:** Solution build passed with 0 warnings and 0 errors. `dotnet test` exited successfully but ran no tests because no test project exists. The buffer change has not been tried on the user's hardware.
+- **How checked:** Built all solution projects to `artifacts/verify-latency/` and invoked `dotnet test TwoEars.sln --no-restore --no-build -m:1 -nodeReuse:false -v:normal`. Output showed solution configuration validation only, with no test discovery or execution. `git diff --check` passed.
+- **Problems and fixes:** An already-running app can lock its normal output, so the build used a separate folder. Hardware latency and stability remain unknown.
+- **Commit link:** 14d266c (local; not pushed).
 
 ### Two-device reduction build and test attempt
 
