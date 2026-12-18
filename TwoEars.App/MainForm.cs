@@ -9,7 +9,6 @@ internal sealed class MainForm : Form
     private static readonly Color PageColor = Color.FromArgb(247, 248, 250);
     private static readonly Color HeaderColor = Color.FromArgb(23, 43, 77);
     private static readonly Color AccentColor = Color.FromArgb(12, 102, 228);
-    private static readonly Color PurpleColor = Color.FromArgb(101, 84, 192);
     private static readonly Color MutedColor = Color.FromArgb(80, 95, 121);
     private static readonly Color BorderColor = Color.FromArgb(223, 225, 230);
     private static readonly Color SuccessColor = Color.FromArgb(0, 102, 68);
@@ -19,19 +18,23 @@ internal sealed class MainForm : Form
     private readonly Icon _windowIcon;
     private readonly ComboBox _sourcePicker = new();
     private readonly Label _sourceState = new();
-    private readonly NumericUpDown _deviceCountPicker = new() { Minimum = 2, Maximum = 10, Value = 2, Width = 72 };
-    private readonly Label _availabilityTag = new();
-    private readonly FlowLayoutPanel _destinationRowsPanel = new();
-    private readonly List<DestinationRow> _destinationRows = [];
+    private readonly TrackBar _sourceVolume = new() { Minimum = 0, Maximum = 100, TickFrequency = 25, SmallChange = 5, LargeChange = 10 };
+    private readonly Label _sourceVolumeValue = new();
+    private readonly ComboBox _destinationPicker = new();
+    private readonly Label _destinationState = new();
+    private readonly TrackBar _destinationVolume = new() { Minimum = 0, Maximum = 100, Value = 100, TickFrequency = 25, SmallChange = 5, LargeChange = 10 };
+    private readonly Label _destinationVolumeValue = new();
     private readonly Label _status = new();
     private readonly Button _refreshButton = new();
     private readonly Button _startButton = new();
     private readonly Button _stopButton = new();
+    private readonly ToolTip _toolTip = new();
 
     private IReadOnlyList<AudioOutputDevice> _devices = Array.Empty<AudioOutputDevice>();
     private bool _running;
     private bool _busy;
     private bool _updatingPickers;
+    private bool _updatingSourceVolume;
     private bool _windowsOutputRerouted;
 
     public MainForm(IAudioDeviceCatalog deviceCatalog, IAudioRelay relay)
@@ -43,8 +46,8 @@ internal sealed class MainForm : Form
         Text = "TwoEars";
         Icon = _windowIcon;
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(900, 670);
-        ClientSize = new Size(1120, 680);
+        MinimumSize = new Size(820, 570);
+        ClientSize = new Size(1000, 660);
         Font = new Font("Segoe UI", 10F);
         BackColor = PageColor;
 
@@ -53,8 +56,13 @@ internal sealed class MainForm : Form
         Shown += async (_, _) => await RefreshDevicesAsync();
         FormClosed += (_, _) =>
         {
-            _relay.Dispose();
-            _windowIcon.Dispose();
+            try { _relay.Dispose(); }
+            catch { }
+            finally
+            {
+                _toolTip.Dispose();
+                _windowIcon.Dispose();
+            }
         };
     }
 
@@ -63,32 +71,47 @@ internal sealed class MainForm : Form
         var page = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            Padding = new Padding(18),
+            Padding = new Padding(24),
             ColumnCount = 1,
-            RowCount = 5,
+            RowCount = 4,
             BackColor = PageColor
         };
         page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 82));
-        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 116));
         page.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
-        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 62));
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 80));
 
-        var header = BuildHeader();
-        page.Controls.Add(header, 0, 0);
-        page.Controls.Add(BuildSourceCard(), 0, 1);
-        page.Controls.Add(BuildDestinationCard(), 0, 2);
+        page.Controls.Add(BuildHeader(), 0, 0);
+        var devices = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 3,
+            RowCount = 1,
+            Padding = new Padding(0, 22, 0, 20),
+            BackColor = PageColor
+        };
+        devices.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        devices.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62));
+        devices.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        devices.Controls.Add(BuildSourceCard(), 0, 0);
+        devices.Controls.Add(new Label
+        {
+            Text = "→", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter,
+            Font = new Font("Segoe UI", 22F), ForeColor = MutedColor
+        }, 1, 0);
+        devices.Controls.Add(BuildDestinationCard(), 2, 0);
+        page.Controls.Add(devices, 0, 1);
 
         var actionRow = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             ColumnCount = 3,
             RowCount = 1,
-            Padding = new Padding(0, 5, 0, 5)
+            Padding = new Padding(0, 8, 0, 8)
         };
-        actionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 132));
-        actionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112));
+        actionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 142));
+        actionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 142));
         actionRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         _startButton.Text = "Start audio";
         _startButton.Dock = DockStyle.Fill;
@@ -102,12 +125,13 @@ internal sealed class MainForm : Form
 
         _stopButton.Text = "Stop audio";
         _stopButton.Dock = DockStyle.Fill;
+        _stopButton.Margin = new Padding(0, 0, 10, 0);
         _stopButton.FlatStyle = FlatStyle.Flat;
         _stopButton.FlatAppearance.BorderColor = BorderColor;
         _stopButton.Click += async (_, _) => await StopAsync();
         actionRow.Controls.Add(_startButton, 0, 0);
         actionRow.Controls.Add(_stopButton, 1, 0);
-        page.Controls.Add(actionRow, 0, 3);
+        page.Controls.Add(actionRow, 0, 2);
 
         var bottom = new TableLayoutPanel
         {
@@ -116,7 +140,7 @@ internal sealed class MainForm : Form
             RowCount = 2,
             Padding = new Padding(0, 4, 0, 0)
         };
-        bottom.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+        bottom.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
         bottom.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         _status.Dock = DockStyle.Fill;
         _status.TextAlign = ContentAlignment.MiddleLeft;
@@ -124,19 +148,21 @@ internal sealed class MainForm : Form
         _status.BackColor = Color.White;
         _status.ForeColor = HeaderColor;
         _status.BorderStyle = BorderStyle.FixedSingle;
-        _status.Text = "Ready · Select your outputs, then start audio.";
+        _status.AutoEllipsis = true;
+        _status.Text = "Ready. Choose a source and a different second device.";
         bottom.Controls.Add(_status, 0, 0);
 
         bottom.Controls.Add(new Label
         {
-            Text = "Start audio, then play it normally. Audio stays on this PC and is not saved.",
+            Text = "Default switching uses an undocumented Windows interface. Test it on this laptop and another.",
             Dock = DockStyle.Fill,
             ForeColor = MutedColor,
             TextAlign = ContentAlignment.MiddleLeft,
             Padding = new Padding(2, 1, 0, 0),
-            Font = new Font("Segoe UI", 9.5F)
+            Font = new Font("Segoe UI", 9.5F),
+            AutoEllipsis = true
         }, 0, 1);
-        page.Controls.Add(bottom, 0, 4);
+        page.Controls.Add(bottom, 0, 3);
 
         Controls.Add(page);
         UpdateButtons();
@@ -150,189 +176,175 @@ internal sealed class MainForm : Form
             BackColor = PageColor,
             Padding = new Padding(0)
         };
-        var layout = new TableLayoutPanel
+        var brandMark = new TwoEarsLogo { Location = new Point(2, 24) };
+        var eyebrow = new Label
         {
-            Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1,
-            Padding = new Padding(2, 0, 0, 0), BackColor = PageColor
+            Text = "AUDIO ROUTING", AutoSize = true, ForeColor = AccentColor,
+            Font = new Font("Segoe UI", 9F, FontStyle.Bold), Location = new Point(62, 8)
         };
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 58));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160));
-        var brandMark = new TwoEarsLogo { Anchor = AnchorStyles.Left, Margin = new Padding(0) };
-        layout.Controls.Add(brandMark, 0, 0);
-
-        var titleStack = new TableLayoutPanel
+        var title = new Label
         {
-            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3,
-            Margin = new Padding(0), Padding = new Padding(0), BackColor = PageColor
+            Text = "TwoEars", AutoSize = true, ForeColor = HeaderColor,
+            Font = new Font("Segoe UI", 21F, FontStyle.Bold), Location = new Point(60, 25)
         };
-        titleStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 18));
-        titleStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
-        titleStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
-        titleStack.Controls.Add(new Label
+        var subtitle = new Label
         {
-            Text = "Audio routing", Dock = DockStyle.Fill, ForeColor = AccentColor,
-            Font = new Font("Segoe UI", 9F, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft,
-            Margin = new Padding(0)
-        }, 0, 0);
-        titleStack.Controls.Add(new Label
-        {
-            Text = "TwoEars", Dock = DockStyle.Fill, ForeColor = HeaderColor,
-            Font = new Font("Segoe UI", 21F, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft,
-            Margin = new Padding(0)
-        }, 0, 1);
-        titleStack.Controls.Add(new Label
-        {
-            Text = "Play laptop audio on more than one device.", Dock = DockStyle.Fill,
-            ForeColor = MutedColor, Font = new Font("Segoe UI", 10F),
-            TextAlign = ContentAlignment.MiddleLeft, Margin = new Padding(0)
-        }, 0, 2);
-        layout.Controls.Add(titleStack, 1, 0);
+            Text = "Play audio on two devices with separate volume controls.",
+            AutoSize = true, ForeColor = MutedColor, Location = new Point(62, 67)
+        };
 
         _refreshButton.Text = "Refresh devices";
-        _refreshButton.Size = new Size(144, 36);
-        _refreshButton.Anchor = AnchorStyles.Right;
-        _refreshButton.Margin = new Padding(0, 0, 8, 0);
+        _refreshButton.Size = new Size(142, 34);
+        _refreshButton.Location = new Point(header.Width - 164, 38);
         _refreshButton.BackColor = Color.White;
         _refreshButton.ForeColor = AccentColor;
         _refreshButton.FlatStyle = FlatStyle.Flat;
         _refreshButton.FlatAppearance.BorderColor = Color.FromArgb(190, 202, 218);
         _refreshButton.Click += async (_, _) => await RefreshDevicesAsync();
-        layout.Controls.Add(_refreshButton, 2, 0);
-        header.Controls.Add(layout);
+        header.Resize += (_, _) => _refreshButton.Left = header.ClientSize.Width - _refreshButton.Width - 18;
+        header.Controls.Add(brandMark);
+        header.Controls.Add(eyebrow);
+        header.Controls.Add(title);
+        header.Controls.Add(subtitle);
+        header.Controls.Add(_refreshButton);
         return header;
     }
 
     private Control BuildSourceCard()
     {
         var card = CreateDeviceCard(AccentColor);
-        var content = new TableLayoutPanel
+        var content = CreateCardContent(5);
+        content.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
+        content.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        content.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        content.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
+        content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        content.Controls.Add(CreateSectionLabel("FIRST DEVICE  ·  SOURCE"), 0, 0);
+        content.Controls.Add(new Label
         {
-            Dock = DockStyle.Fill,
-            ColumnCount = 3,
-            RowCount = 1,
-            Padding = new Padding(14, 8, 12, 8),
-            BackColor = Color.White
-        };
-        content.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
-        content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48));
-        content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52));
-        content.Controls.Add(CreateSectionLabel("First device  ·  Source"), 0, 0);
-
+            Text = "Windows audio uses this output as its source.",
+            Dock = DockStyle.Fill, ForeColor = MutedColor, AutoEllipsis = true,
+            TextAlign = ContentAlignment.MiddleLeft
+        }, 0, 1);
         ConfigureDevicePicker(_sourcePicker);
         _sourcePicker.SelectedIndexChanged += (_, _) => OnSourceChanged();
-        _sourcePicker.Margin = new Padding(0, 8, 16, 8);
-        content.Controls.Add(_sourcePicker, 1, 0);
-
-        _sourceState.Text = "Choose where Windows audio should play first.";
+        content.Controls.Add(_sourcePicker, 0, 2);
+        content.Controls.Add(BuildSourceVolumePanel(), 0, 3);
+        _sourceState.Text = "Connect an active output to continue.";
         _sourceState.Dock = DockStyle.Fill;
         _sourceState.TextAlign = ContentAlignment.MiddleLeft;
         _sourceState.AutoEllipsis = true;
-        _sourceState.Padding = new Padding(8, 0, 0, 0);
-        _sourceState.BackColor = Color.White;
+        _sourceState.Padding = new Padding(9, 4, 9, 4);
+        _sourceState.BackColor = Color.FromArgb(227, 252, 239);
         _sourceState.ForeColor = SuccessColor;
-        _sourceState.Font = new Font(Font, FontStyle.Regular);
-        content.Controls.Add(_sourceState, 2, 0);
+        _sourceState.Font = new Font(Font, FontStyle.Bold);
+        content.Controls.Add(_sourceState, 0, 4);
         card.Controls.Add(content);
         return card;
+    }
+
+    private Control BuildSourceVolumePanel()
+    {
+        var panel = CreateVolumePanel("Source volume (Windows)", _sourceVolume, _sourceVolumeValue);
+        _sourceVolume.TickStyle = TickStyle.None;
+        _sourceVolume.AccessibleName = "Source device Windows volume";
+        _sourceVolume.ValueChanged += (_, _) =>
+        {
+            _sourceVolumeValue.Text = $"{_sourceVolume.Value}%";
+            if (!_updatingSourceVolume && _sourcePicker.SelectedItem is AudioOutputDevice device)
+            {
+                try { _deviceCatalog.SetOutputVolume(device.Id, _sourceVolume.Value / 100f); }
+                catch (Exception exception) { OnRelayFaulted($"Could not change the source device Windows volume: {exception.Message}"); }
+            }
+        };
+        return panel;
     }
 
     private Control BuildDestinationCard()
     {
-        var card = CreateDeviceCard(PurpleColor);
-        var content = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
-            Padding = new Padding(14, 8, 12, 8), BackColor = Color.White
-        };
+        var card = CreateDeviceCard(AccentColor);
+        var content = CreateCardContent(5);
+        content.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
         content.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        content.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        content.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
         content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var countPanel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, Padding = new Padding(0, 0, 0, 4) };
-        countPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 185));
-        countPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        countPanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 320));
-        countPanel.Controls.Add(CreateSectionLabel("Additional devices"), 0, 0);
-        countPanel.Controls.Add(new Label { Text = "Includes the source. Choose a separate output for each copy.", Dock = DockStyle.Fill, ForeColor = MutedColor, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true }, 1, 0);
-        var totalPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 3, 0, 0) };
-        totalPanel.Controls.Add(new Label { Text = "Total devices", AutoSize = true, ForeColor = MutedColor, Font = new Font("Segoe UI", 9F), Margin = new Padding(0, 6, 7, 0) });
-        _deviceCountPicker.Font = new Font("Segoe UI", 10F);
-        _deviceCountPicker.AccessibleName = "Total number of audio devices, including the source";
-        _deviceCountPicker.Width = 62;
-        _deviceCountPicker.Margin = new Padding(0, 0, 8, 0);
-        _deviceCountPicker.ValueChanged += (_, _) => OnDeviceCountChanged();
-        totalPanel.Controls.Add(_deviceCountPicker);
-        _availabilityTag.Text = "No outputs found";
-        _availabilityTag.Size = new Size(138, 27);
-        _availabilityTag.TextAlign = ContentAlignment.MiddleCenter;
-        _availabilityTag.AutoEllipsis = true;
-        _availabilityTag.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        _availabilityTag.Margin = new Padding(0, 2, 0, 0);
-        totalPanel.Controls.Add(_availabilityTag);
-        countPanel.Controls.Add(totalPanel, 2, 0);
-        content.Controls.Add(countPanel, 0, 0);
-        _destinationRowsPanel.Dock = DockStyle.Fill;
-        _destinationRowsPanel.AutoScroll = false;
-        _destinationRowsPanel.FlowDirection = FlowDirection.LeftToRight;
-        _destinationRowsPanel.WrapContents = true;
-        _destinationRowsPanel.Padding = new Padding(0, 2, 0, 0);
-        _destinationRowsPanel.Resize += (_, _) => LayoutDestinationRows();
-        content.Controls.Add(_destinationRowsPanel, 0, 1);
-        RebuildDestinationRows();
+        content.Controls.Add(CreateSectionLabel("SECOND DEVICE  ·  COPY"), 0, 0);
+        var hint = new Label
+        {
+            Text = "Choose an active output different from the source.",
+            Dock = DockStyle.Fill,
+            ForeColor = MutedColor,
+            TextAlign = ContentAlignment.MiddleLeft,
+            AutoEllipsis = true
+        };
+        content.Controls.Add(hint, 0, 1);
+        ConfigureDevicePicker(_destinationPicker);
+        _destinationPicker.SelectedIndexChanged += (_, _) => UpdateDeviceStatus();
+        content.Controls.Add(_destinationPicker, 0, 2);
+        content.Controls.Add(BuildDestinationVolumePanel(), 0, 3);
+        _destinationState.Text = "The copy slider changes only this stream, not Windows volume.";
+        _destinationState.Dock = DockStyle.Fill;
+        _destinationState.ForeColor = MutedColor;
+        _destinationState.AutoEllipsis = true;
+        _destinationState.TextAlign = ContentAlignment.MiddleLeft;
+        _destinationState.Padding = new Padding(9, 4, 9, 4);
+        _destinationState.BackColor = Color.FromArgb(240, 242, 248);
+        content.Controls.Add(_destinationState, 0, 4);
         card.Controls.Add(content);
         return card;
     }
 
-    private DestinationRow CreateDestinationRow(int number)
+    private Control BuildDestinationVolumePanel()
     {
-        var row = new DestinationRow(number);
-        var layout = new TableLayoutPanel { Width = 300, Height = 100, ColumnCount = 3, RowCount = 3, Margin = new Padding(3), Padding = new Padding(8, 2, 8, 2), BackColor = Color.FromArgb(248, 249, 252) };
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 66));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 46));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 18));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
-        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        layout.Controls.Add(new Label { Text = $"Copy {number - 1}", Dock = DockStyle.Fill, ForeColor = HeaderColor, Font = new Font("Segoe UI", 9F, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft }, 0, 0);
-        layout.SetColumnSpan(layout.GetControlFromPosition(0, 0)!, 2);
-        row.VolumeLabel.Text = "100%";
-        row.VolumeLabel.Dock = DockStyle.Fill;
-        row.VolumeLabel.ForeColor = MutedColor;
-        row.VolumeLabel.TextAlign = ContentAlignment.MiddleRight;
-        layout.Controls.Add(row.VolumeLabel, 2, 0);
-        ConfigureDevicePicker(row.Picker);
-        row.Picker.SelectedIndexChanged += (_, _) => UpdateDeviceStatus();
-        layout.Controls.Add(row.Picker, 0, 1);
-        layout.SetColumnSpan(row.Picker, 3);
-        row.Volume.Dock = DockStyle.Fill;
-        row.Volume.TickStyle = TickStyle.None;
-        row.Volume.Margin = new Padding(0, 0, 0, 0);
-        row.Volume.AccessibleName = $"Copy {number - 1} volume";
-        row.Volume.ValueChanged += (_, _) =>
+        var panel = CreateVolumePanel("Second-device volume", _destinationVolume, _destinationVolumeValue);
+        _destinationVolume.AccessibleName = "Second device volume";
+        _destinationVolume.ValueChanged += (_, _) =>
         {
-            row.VolumeLabel.Text = $"{row.Volume.Value}%";
-            if (row.Picker.SelectedItem is AudioOutputDevice device)
-                _relay.SetDestinationVolume(device.Id, row.Volume.Value / 100f);
+            _destinationVolumeValue.Text = $"{_destinationVolume.Value}%";
+            _relay.SetDestinationVolume(_destinationVolume.Value / 100f);
         };
-        layout.Controls.Add(new Label { Text = "Volume", Dock = DockStyle.Fill, ForeColor = MutedColor, Font = new Font("Segoe UI", 8.5F), TextAlign = ContentAlignment.MiddleLeft }, 0, 2);
-        layout.Controls.Add(row.Volume, 1, 2);
-        layout.SetColumnSpan(row.Volume, 2);
-        row.Container = layout;
-        return row;
+        return panel;
     }
 
-    private void LayoutDestinationRows()
+    private static TableLayoutPanel CreateVolumePanel(string label, TrackBar slider, Label valueLabel)
     {
-        var availableWidth = Math.Max(240, _destinationRowsPanel.ClientSize.Width - 8);
-        var columns = Math.Max(1, Math.Min(3, _destinationRows.Count));
-        var tileWidth = Math.Max(220, (availableWidth - columns * 8) / columns);
-        var rowCount = Math.Max(1, (int)Math.Ceiling(_destinationRows.Count / (double)columns));
-        var tileHeight = Math.Clamp((_destinationRowsPanel.ClientSize.Height - rowCount * 6) / rowCount, 82, 116);
-        foreach (var row in _destinationRows)
+        var volumePanel = new TableLayoutPanel
         {
-            row.Container.Width = tileWidth;
-            row.Container.Height = tileHeight;
-        }
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            RowCount = 2,
+            Padding = new Padding(0, 8, 0, 0),
+            BackColor = Color.White
+        };
+        volumePanel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        volumePanel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 54));
+        volumePanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+        volumePanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        volumePanel.Controls.Add(new Label
+        {
+            Text = label, Dock = DockStyle.Fill, ForeColor = HeaderColor,
+            TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true
+        }, 0, 0);
+        valueLabel.Text = $"{slider.Value}%";
+        valueLabel.Dock = DockStyle.Fill;
+        valueLabel.ForeColor = MutedColor;
+        valueLabel.TextAlign = ContentAlignment.MiddleRight;
+        volumePanel.Controls.Add(valueLabel, 1, 0);
+        slider.Dock = DockStyle.Fill;
+        volumePanel.Controls.Add(slider, 0, 1);
+        volumePanel.SetColumnSpan(slider, 2);
+        return volumePanel;
     }
+
+    private static TableLayoutPanel CreateCardContent(int rowCount) => new()
+    {
+        Dock = DockStyle.Fill,
+        ColumnCount = 1,
+        RowCount = rowCount,
+        Padding = new Padding(14, 8, 10, 8),
+        BackColor = Color.White
+    };
 
     private static void ConfigureDevicePicker(ComboBox picker)
     {
@@ -380,7 +392,7 @@ internal sealed class MainForm : Form
         _status.Text = "Checking audio devices…";
         _status.ForeColor = HeaderColor;
         var previousSource = (_sourcePicker.SelectedItem as AudioOutputDevice)?.Id;
-        var previousDestinations = _destinationRows.Select(row => (row.Picker.SelectedItem as AudioOutputDevice)?.Id).ToArray();
+        var previousDestination = (_destinationPicker.SelectedItem as AudioOutputDevice)?.Id;
         try
         {
             _devices = await _deviceCatalog.GetActiveOutputsAsync();
@@ -392,28 +404,25 @@ internal sealed class MainForm : Form
             if (sourceIndex < 0 && _devices.Count > 0)
                 sourceIndex = 0;
             _sourcePicker.SelectedIndex = sourceIndex;
-            RebindDestinationChoices(previousDestinations);
+            RebindDestinationChoices(previousDestination);
             _updatingPickers = false;
 
             var source = _sourcePicker.SelectedItem as AudioOutputDevice;
-            var destinationCount = _destinationRows.Count;
             if (_devices.Count == 0)
                 SetStatus("No active outputs were found. Connect your devices and refresh.", error: true);
             else if (source is null)
                 SetStatus("Choose the first output device.", error: true);
-            else if (_devices.Count > 10)
-                SetStatus($"{_devices.Count} active outputs found. TwoEars allows up to 10 total devices.", warning: true);
-            else if (_devices.Count < _deviceCountPicker.Value)
-                SetStatus($"Selected {_deviceCountPicker.Value} total devices but found only {_devices.Count} active output(s). Connect more and refresh.", error: true);
+            else if (_devices.Count < 2)
+                SetStatus("Two active audio outputs are required. Connect a second device and refresh.", error: true);
             else
-                SetStatus($"Found {_devices.Count} active output devices.");
+                SetStatus($"Found {_devices.Count} active outputs. Choose a different second device.");
         }
         catch (Exception exception)
         {
             _devices = Array.Empty<AudioOutputDevice>();
             _updatingPickers = true;
             _sourcePicker.DataSource = null;
-            foreach (var row in _destinationRows) row.Picker.DataSource = null;
+            _destinationPicker.DataSource = null;
             _updatingPickers = false;
             _sourceState.Text = "Could not read Windows audio devices";
             _sourceState.ForeColor = Color.Firebrick;
@@ -435,43 +444,19 @@ internal sealed class MainForm : Form
         picker.DataSource = devices.ToList();
     }
 
-    private void RebuildDestinationRows()
-    {
-        var preferred = _destinationRows.Select(row => (row.Picker.SelectedItem as AudioOutputDevice)?.Id).ToArray();
-        _destinationRowsPanel.SuspendLayout();
-        _destinationRowsPanel.Controls.Clear();
-        _destinationRows.Clear();
-        for (var index = 0; index < (int)_deviceCountPicker.Value - 1; index++)
-        {
-            var row = CreateDestinationRow(index + 2);
-            _destinationRows.Add(row);
-            _destinationRowsPanel.Controls.Add(row.Container);
-        }
-        if (_devices.Count > 0) RebindDestinationChoices(preferred);
-        _destinationRowsPanel.ResumeLayout();
-        UpdateButtons();
-    }
-
-    private void RebindDestinationChoices(IReadOnlyList<string?>? preferred = null)
+    private void RebindDestinationChoices(string? preferred = null)
     {
         _updatingPickers = true;
         try
         {
             var source = _sourcePicker.SelectedItem as AudioOutputDevice;
-            var selected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var row in _destinationRows)
-            {
-                var oldId = preferred is not null && row.Number - 2 < preferred.Count
-                    ? preferred[row.Number - 2]
-                    : (row.Picker.SelectedItem as AudioOutputDevice)?.Id;
-                var choices = _devices.Where(device =>
-                    (source is null || !string.Equals(device.Id, source.Id, StringComparison.OrdinalIgnoreCase)) && !selected.Contains(device.Id)).ToList();
-                BindDeviceChoices(row.Picker, choices);
-                var index = choices.FindIndex(device => string.Equals(device.Id, oldId, StringComparison.OrdinalIgnoreCase));
-                if (index < 0 && choices.Count > 0) index = 0;
-                row.Picker.SelectedIndex = index;
-                if (row.Picker.SelectedItem is AudioOutputDevice chosen) selected.Add(chosen.Id);
-            }
+            var oldId = preferred ?? (_destinationPicker.SelectedItem as AudioOutputDevice)?.Id;
+            var choices = _devices.Where(device => source is null ||
+                !string.Equals(device.Id, source.Id, StringComparison.OrdinalIgnoreCase)).ToList();
+            BindDeviceChoices(_destinationPicker, choices);
+            var index = choices.FindIndex(device => string.Equals(device.Id, oldId, StringComparison.OrdinalIgnoreCase));
+            if (index < 0 && choices.Count > 0) index = 0;
+            _destinationPicker.SelectedIndex = index;
         }
         finally { _updatingPickers = false; }
     }
@@ -487,22 +472,21 @@ internal sealed class MainForm : Form
 
     private async Task StartAsync()
     {
-        if (_sourcePicker.SelectedItem is not AudioOutputDevice source || _destinationRows.Any(row => row.Picker.SelectedItem is not AudioOutputDevice))
+        if (_sourcePicker.SelectedItem is not AudioOutputDevice source ||
+            _destinationPicker.SelectedItem is not AudioOutputDevice destination ||
+            string.Equals(source.Id, destination.Id, StringComparison.OrdinalIgnoreCase))
             return;
 
         SetBusy(true);
         SetStatus("Starting audio…");
         try
         {
-            var destinations = _destinationRows.Select(row => (AudioOutputDevice)row.Picker.SelectedItem!).ToArray();
-            await _relay.StartAsync(source.Id, destinations.Select(device => device.Id).ToArray());
-            foreach (var row in _destinationRows)
-                if (row.Picker.SelectedItem is AudioOutputDevice device)
-                    _relay.SetDestinationVolume(device.Id, row.Volume.Value / 100f);
+            await _relay.StartAsync(source.Id, destination.Id);
+            _relay.SetDestinationVolume(_destinationVolume.Value / 100f);
             _running = true;
             _windowsOutputRerouted = true;
             UpdateDeviceStatus();
-            SetStatus($"Playing copies on {destinations.Length} devices. Windows output is set to {source.Name} for this session.");
+            SetStatus($"Playing on {source.Name} and {destination.Name}. Windows output is set to {source.Name} for this session.");
         }
         catch (Exception exception)
         {
@@ -545,66 +529,50 @@ internal sealed class MainForm : Form
     private void UpdateDeviceStatus()
     {
         var source = _sourcePicker.SelectedItem as AudioOutputDevice;
+        RefreshSourceVolume(source);
         _sourceState.Text = source is null
-            ? "Choose a first output device."
+            ? "No source output selected. Refresh devices to check availability."
             : _windowsOutputRerouted ? "Connected · Windows output for this session"
             : source.IsDefault ? "Connected · Windows default"
             : "Windows output will switch here on Start";
+        _sourceState.BackColor = source is null ? Color.FromArgb(255, 241, 238) : Color.FromArgb(227, 252, 239);
         _sourceState.ForeColor = source is null ? MutedColor : source.IsDefault || _windowsOutputRerouted ? SuccessColor : AccentColor;
-        UpdateAvailabilityTag();
+        _toolTip.SetToolTip(_sourceState, _sourceState.Text);
+        _destinationState.Text = _destinationPicker.SelectedItem is AudioOutputDevice
+            ? "The copy slider changes only this stream, not Windows volume."
+            : "Connect another active output to continue.";
         UpdateButtons();
     }
 
-    private void OnDeviceCountChanged()
+    private void RefreshSourceVolume(AudioOutputDevice? source)
     {
-        RebuildDestinationRows();
-        UpdateAvailabilityTag();
-        if (_devices.Count > 10)
-            SetStatus($"{_devices.Count} active outputs found. TwoEars allows up to 10 total devices.", warning: true);
-        else if (_devices.Count > 0 && _devices.Count < _deviceCountPicker.Value)
-            SetStatus($"Only {_devices.Count} active outputs are available. Connect more or choose a lower total.", warning: true);
-        else if (_devices.Count > 0)
-            SetStatus($"Set to {_deviceCountPicker.Value} total devices ({_deviceCountPicker.Value - 1} copies).");
-    }
-
-    private void UpdateAvailabilityTag()
-    {
-        var count = _devices.Count;
-        if (count > 10)
+        _updatingSourceVolume = true;
+        try
         {
-            _availabilityTag.Text = $"{count} found · 10 max";
-            _availabilityTag.ForeColor = Color.FromArgb(151, 90, 0);
-            _availabilityTag.BackColor = Color.FromArgb(255, 244, 224);
+            var value = source is null ? 100 : (int)Math.Round(_deviceCatalog.GetOutputVolume(source.Id) * 100f);
+            _sourceVolume.Value = Math.Clamp(value, _sourceVolume.Minimum, _sourceVolume.Maximum);
+            _sourceVolumeValue.Text = $"{_sourceVolume.Value}%";
         }
-        else if (count == 0)
+        catch (Exception exception)
         {
-            _availabilityTag.Text = "No outputs found";
-            _availabilityTag.ForeColor = MutedColor;
-            _availabilityTag.BackColor = Color.FromArgb(240, 242, 245);
+            _sourceVolumeValue.Text = "Unavailable";
+            SetStatus($"Could not read the source device volume: {exception.Message}", error: true);
         }
-        else
-        {
-            _availabilityTag.Text = $"{count} available";
-            _availabilityTag.ForeColor = SuccessColor;
-            _availabilityTag.BackColor = Color.FromArgb(227, 252, 239);
-        }
+        finally { _updatingSourceVolume = false; }
     }
 
     private void UpdateButtons()
     {
         _refreshButton.Enabled = !_busy && !_running;
         _sourcePicker.Enabled = !_busy && !_running;
-        _deviceCountPicker.Enabled = !_busy && !_running;
-        foreach (var row in _destinationRows)
-        {
-            row.Picker.Enabled = !_busy && !_running;
-            row.Volume.Enabled = !_busy;
-        }
+        _sourceVolume.Enabled = !_busy && _sourcePicker.SelectedItem is AudioOutputDevice;
+        _destinationPicker.Enabled = !_busy && !_running;
+        _destinationVolume.Enabled = !_busy;
         var source = _sourcePicker.SelectedItem as AudioOutputDevice;
-        var destinations = _destinationRows.Select(row => row.Picker.SelectedItem as AudioOutputDevice).ToArray();
-        var distinct = destinations.All(device => device is not null) &&
-            destinations.Select(device => device!.Id).Append(source?.Id ?? "").Distinct(StringComparer.OrdinalIgnoreCase).Count() == destinations.Length + 1;
-        _startButton.Enabled = !_busy && !_running && source is not null && distinct && _devices.Count >= _deviceCountPicker.Value;
+        var destination = _destinationPicker.SelectedItem as AudioOutputDevice;
+        var distinct = source is not null && destination is not null &&
+            !string.Equals(source.Id, destination.Id, StringComparison.OrdinalIgnoreCase);
+        _startButton.Enabled = !_busy && !_running && distinct;
         _stopButton.Enabled = !_busy && (_running || _relay.IsRunning);
     }
 
@@ -614,18 +582,10 @@ internal sealed class MainForm : Form
         UpdateButtons();
     }
 
-    private sealed class DestinationRow(int number)
-    {
-        public int Number { get; } = number;
-        public ComboBox Picker { get; } = new();
-        public TrackBar Volume { get; } = new() { Minimum = 0, Maximum = 100, Value = 100, TickFrequency = 25, SmallChange = 5, LargeChange = 10 };
-        public Label VolumeLabel { get; } = new();
-        public Control Container { get; set; } = new Panel();
-    }
-
     private void SetStatus(string message, bool error = false, bool warning = false)
     {
         _status.Text = message;
+        _toolTip.SetToolTip(_status, message);
         _status.ForeColor = error ? Color.Firebrick : warning ? Color.FromArgb(161, 91, 0) : HeaderColor;
     }
 

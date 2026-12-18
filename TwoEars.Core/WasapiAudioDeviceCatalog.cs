@@ -4,6 +4,20 @@ namespace TwoEars.Core;
 
 public sealed class WasapiAudioDeviceCatalog : IAudioDeviceCatalog
 {
+    public float GetOutputVolume(string deviceId)
+    {
+        using var enumerator = new MMDeviceEnumerator();
+        using var endpoint = enumerator.GetDevice(deviceId);
+        return endpoint.AudioEndpointVolume.MasterVolumeLevelScalar;
+    }
+
+    public void SetOutputVolume(string deviceId, float volume)
+    {
+        using var enumerator = new MMDeviceEnumerator();
+        using var endpoint = enumerator.GetDevice(deviceId);
+        endpoint.AudioEndpointVolume.MasterVolumeLevelScalar = Math.Clamp(volume, 0f, 1f);
+    }
+
     public Task<IReadOnlyList<AudioOutputDevice>> GetActiveOutputsAsync(CancellationToken cancellationToken = default)
     {
         return Task.Run<IReadOnlyList<AudioOutputDevice>>(() =>
