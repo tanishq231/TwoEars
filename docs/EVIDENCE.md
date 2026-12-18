@@ -8,8 +8,8 @@ This file records only work and checks that have actually happened. The feature 
 |---|---|---|---|---|
 | Understand | GPT-6 | Unknown / not exposed | Complete | None |
 | Plan | GPT-6 | Unknown / not exposed | Complete | None |
-| Build | GPT-6 | unknown / not exposed | Complete (two-device reduction, stable-buffer tuning, and bounded fresh-audio queue built; hardware check pending) | 116be2e (local; not pushed) |
-| Test | GPT-6 | unknown / not exposed | Build passed; no test project exists; hardware check pending | 116be2e (local; not pushed) |
+| Build | GPT-6 | unknown / not exposed | Complete (two-device reduction and restored prior audio buffering built; hardware check pending) | ea23273 (local; not pushed) |
+| Test | GPT-6 | unknown / not exposed | Build passed; no test project exists; hardware check pending | ea23273 (local; not pushed) |
 | Review | GPT-6 | unknown / not exposed | Complete (two-device scope reviewed; hardware behavior not verified) | 6badfd2 (local; not pushed) |
 | Document | GPT-6 | unknown / not exposed | Complete (two-device instructions updated; site deployment pending) | 6badfd2 (local; not pushed) |
 | Ship | GPT-6 | Unknown / not exposed | In progress (v0.1.0 EXE release live; Netlify site held for hardware test) | [v0.1.0](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0) |
@@ -113,7 +113,19 @@ RULES — Build and run the tests. Report what passed and failed. Do not add new
 - **Result:** The user reports the source is a wired headphone and remains clear, while the second Bluetooth headphone frequently goes silent and resumes. No code or hardware behavior is claimed fixed. Source review found that an empty queue is padded with silence and a full queue discards the oldest samples; the relay has no counters to tell which condition occurred during playback.
 - **How checked:** Reviewed `RealtimeAudioBuffer.Read`/`AddSamples` and the capture/playback stopped-event handlers in `WasapiLoopbackRelay`. The user's report is the only hardware evidence; no device session was available for reproduction, and no build or audio test was run for this follow-up.
 - **Problems and fixes:** The current fault message reports stream stop exceptions but does not distinguish buffer underruns, queue overflow, Bluetooth endpoint pauses, or other dropouts. Asked the user to test Bluetooth playback with TwoEars stopped to isolate whether the endpoint also breaks outside the app.
-- **Commit link:** Pending local commit.
+- **Commit link:** 85a9d6d (local; not pushed).
+
+### Restore the previously continuous audio path
+
+- **Task:** Back out the newer buffer tuning after the user reported frequent silence on the copy device and clarified that the earlier version played continuously with about one second of delay.
+- **Exact prompt:** “comeon man, It atleast good previously, It was just 1 sec delay on second device. But now audio is breaking it has nothing to do with the bluetooth device.”
+- **Model:** GPT-6.
+- **Reasoning level:** unknown / not exposed (user-provided label).
+- **Why chosen:** The user identified the regression from the buffering changes and explicitly requested returning to the previously usable behavior.
+- **Result:** Restored the previous 20 ms capture/playback requests and two-second `BufferedWaveProvider`. Removed the unused custom ring buffer. This restores the earlier configuration only; the delay remains unresolved and no hardware playback has been rechecked.
+- **How checked:** Built all solution projects to `artifacts/verify-buffer-rollback/`; build succeeded with 0 warnings and 0 errors. `dotnet test` exited 0 but ran no tests because no test project exists. `git diff --check` passed.
+- **Problems and fixes:** The prior 50/80 ms requests and 500 ms custom queue did not suit the user's setup and caused audible breaks according to the user. Latency should be addressed separately without repeating unverified buffering changes.
+- **Commit link:** ea23273 (local; not pushed).
 
 ### Historical multi-output UI work (superseded on main)
 
