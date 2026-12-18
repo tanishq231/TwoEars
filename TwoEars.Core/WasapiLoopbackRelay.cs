@@ -7,7 +7,10 @@ namespace TwoEars.Core;
 [SupportedOSPlatform("windows")]
 public sealed class WasapiLoopbackRelay : IAudioRelay
 {
-    private const int RequestedBufferMilliseconds = 20;
+    // Larger requests trade some extra copy latency for more tolerance to device scheduling jitter.
+    private const int CaptureBufferMilliseconds = 50;
+    private const int PlaybackBufferMilliseconds = 80;
+    private static readonly TimeSpan AudioQueueCapacity = TimeSpan.FromMilliseconds(500);
 
     private readonly object _gate = new();
     private readonly WindowsDefaultAudioRouter _router = new();
@@ -56,8 +59,8 @@ public sealed class WasapiLoopbackRelay : IAudioRelay
 
                 _router.RouteTemporarily(sourceDeviceId);
                 routed = true;
-                capture = new LowLatencyLoopbackCapture(source, bufferMilliseconds: RequestedBufferMilliseconds);
-                buffer = new RealtimeAudioBuffer(capture.WaveFormat, TimeSpan.FromMilliseconds(250));
+                capture = new LowLatencyLoopbackCapture(source, bufferMilliseconds: CaptureBufferMilliseconds);
+                buffer = new RealtimeAudioBuffer(capture.WaveFormat, AudioQueueCapacity);
                 if (!destination.AudioClient.MixFormat.Equals(capture.WaveFormat))
                 {
                     resampler = new MediaFoundationResampler(buffer, destination.AudioClient.MixFormat)
@@ -66,7 +69,7 @@ public sealed class WasapiLoopbackRelay : IAudioRelay
                     };
                 }
 
-                playback = new WasapiOut(destination, AudioClientShareMode.Shared, true, RequestedBufferMilliseconds);
+                playback = new WasapiOut(destination, AudioClientShareMode.Shared, true, PlaybackBufferMilliseconds);
                 playback.Init(resampler ?? (IWaveProvider)buffer);
                 playback.Volume = _destinationVolume;
                 playback.PlaybackStopped += (_, args) =>
