@@ -8,8 +8,8 @@ This file records only work and checks that have actually happened. The feature 
 |---|---|---|---|---|
 | Understand | GPT-6 | Unknown / not exposed | Complete | None |
 | Plan | GPT-6 | Unknown / not exposed | Complete | None |
-| Build | GPT-6 | unknown / not exposed | Complete (two-device reduction and 20 ms buffer requests built; latency awaits user's hardware check) | 14d266c (local; not pushed) |
-| Test | GPT-6 | unknown / not exposed | Build passed; no test project exists; hardware check pending | 14d266c (local; not pushed) |
+| Build | GPT-6 | unknown / not exposed | Complete (two-device reduction, 20 ms requests, and bounded fresh-audio queue built; hardware check pending) | c5b4810 (local; not pushed) |
+| Test | GPT-6 | unknown / not exposed | Build passed; no test project exists; hardware check pending | c5b4810 (local; not pushed) |
 | Review | GPT-6 | unknown / not exposed | Complete (two-device scope reviewed; hardware behavior not verified) | 6badfd2 (local; not pushed) |
 | Document | GPT-6 | unknown / not exposed | Complete (two-device instructions updated; site deployment pending) | 6badfd2 (local; not pushed) |
 | Ship | GPT-6 | Unknown / not exposed | In progress (v0.1.0 EXE release live; Netlify site held for hardware test) | [v0.1.0](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0) |
@@ -78,6 +78,18 @@ RULES — Build and run the tests. Report what passed and failed. Do not add new
 - **How checked:** `dotnet build TwoEars.sln --no-restore -m:1 -nodeReuse:false -v:minimal -p:OutputPath=D:\TwoEars\artifacts\verify-latency\` succeeded with 0 warnings and 0 errors. `dotnet test TwoEars.sln --no-restore --no-build -m:1 -nodeReuse:false -v:normal` exited successfully but ran no tests because the solution contains no test project. `git diff --check` passed. No hardware playback check has been run.
 - **Problems and fixes:** The previous 20 ms requests had been increased during the earlier multi-output experiment because they were considered aggressive for multiple streams. This change now applies to one copy only; the user must check for latency and dropouts on their devices.
 - **Commit link:** 14d266c (local; not pushed).
+
+### Keep the copy stream current and clear temporary build files
+
+- **Task:** Address the user's report of about one second of audio lag and remove stale temporary build output without deleting project sources, release files, or potentially active builds.
+- **Exact prompt:** “Their is still delay in audio of both the connected devices”; “delay of 1 sec”; “also I saw many unwanted files make folder struct good, and merge the unwanted files go delete any extra code”.
+- **Model:** GPT-6.
+- **Reasoning level:** unknown / not exposed (user-provided label).
+- **Why chosen:** The user reported a specific playback lag and asked to clean generated workspace files. The previous two-second `BufferedWaveProvider` discarded incoming samples on overflow, which can leave old queued audio playing.
+- **Result:** Replaced that queue with a thread-safe 250 ms bounded ring buffer that discards the oldest buffered samples on overflow and fills underruns with silence. Removed stale ignored `.codetemp/buildcheck`, `.codetemp/solutioncheck`, and `.codetemp/solution-build.log`. Kept local SDK/NuGet caches, the publish output, and existing verification folders; no unused tracked source was established, so source/project folders remain intact. This change has not been checked on audio hardware and does not promise synchronized or delay-free output.
+- **How checked:** `dotnet build .\TwoEars.sln --no-restore -m:1 -nodeReuse:false -v:minimal -p:OutputPath=D:\TwoEars\artifacts\verify-realtime-buffer\` succeeded with 0 warnings and 0 errors. `dotnet test .\TwoEars.sln --no-restore --no-build -m:1 -nodeReuse:false -v:normal` exited 0, but the solution has no test project and ran no tests. `git diff --check` passed. Hardware playback remains untested.
+- **Problems and fixes:** The shell did not permit process enumeration, so potentially active verification output folders were retained. The workspace's `.vs`, `.codetemp/dotnet`, `.codetemp/nuget`, `artifacts/publish`, and verification outputs are generated or tool-managed, not extra application source. No unnecessary source code was deleted without proof that it is unused.
+- **Commit link:** c5b4810 (local; not pushed).
 
 ### Historical multi-output UI work (superseded on main)
 
