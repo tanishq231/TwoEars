@@ -7,7 +7,7 @@ namespace TwoEars.Core;
 [SupportedOSPlatform("windows")]
 public sealed class WasapiLoopbackRelay : IAudioRelay
 {
-    private const int RequestedBufferMilliseconds = 20;
+    private const int RequestedBufferMilliseconds = 40;
 
     private readonly object _gate = new();
     private readonly WindowsDefaultAudioRouter _router = new();
