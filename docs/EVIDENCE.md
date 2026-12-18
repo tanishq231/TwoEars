@@ -103,6 +103,18 @@ RULES — Build and run the tests. Report what passed and failed. Do not add new
 - **Problems and fixes:** Continuity and copy latency trade off against one another; the user needs to retest on the two connected devices and report whether interruptions persist and the copy delay changed.
 - **Commit link:** 116be2e (local; not pushed).
 
+### Follow-up: copy audio still breaks
+
+- **Task:** Investigate the user's report that audio on the second device continues to break after the buffer tuning.
+- **Exact prompt:** “same audio is breaking in second audio device”.
+- **Model:** GPT-6.
+- **Reasoning level:** unknown / not exposed (user-provided label).
+- **Why chosen:** The user reports the continuity issue persists. Another blind change to buffering could trade interruptions for more delay without identifying whether the queue or endpoint is responsible.
+- **Result:** No code or hardware behavior is claimed fixed in this follow-up. Source review found that an empty queue is padded with silence and a full queue discards the oldest samples; the relay has no counters to tell which condition occurred during the user's playback. Further diagnosis needs the user's device types/models and whether the source continues while the copy breaks.
+- **How checked:** Reviewed `RealtimeAudioBuffer.Read`/`AddSamples` and the capture/playback stopped-event handlers in `WasapiLoopbackRelay`. No device session was available for reproduction; no build or audio test was run for this report.
+- **Problems and fixes:** The current fault message reports stream stop exceptions but does not distinguish buffer underruns, queue overflow, crackling, or hardware endpoint interruptions. Asked the user for source/copy models, connection type, the break symptom, and whether source audio continues.
+- **Commit link:** Pending local commit.
+
 ### Historical multi-output UI work (superseded on main)
 
 - **Task:** Before the scope reduction, make the then multi-output selection screen clearer and fit all output controls without scrolling.
