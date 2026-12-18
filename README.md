@@ -1,6 +1,6 @@
 # TwoEars
 
-TwoEars is a Windows app that captures audio from one output device and plays a copy through a second output device. Audio processing is local and is not saved.
+TwoEars is a Windows app that captures audio from one output device and plays copies through up to nine additional outputs (10 devices total). Each copy has its own volume control. Audio processing is local and is not saved.
 
 ## Folder map
 
@@ -29,7 +29,7 @@ For manual drag-and-drop deployment, upload the contents of `site/` (currently j
 ## Current status
 
 - G1 console prototype: the user reported that it works on their hardware.
-- WinForms app: implemented; first-device routing, output restoration, second-device volume, and latency still need the user's hardware check.
+- WinForms app: supports selecting 2–10 total devices and independent copy volume controls; routing, output restoration, multi-device playback, and latency still need the user's hardware check.
 - Windows default output switching uses an undocumented Windows COM interface. Verify it on the target Windows system before relying on it.
 - The `v0.1.0` GitHub Release contains a self-contained `win-x64` executable.
 - Netlify files are prepared locally but the site is not published until the app's hardware check is complete.
@@ -47,7 +47,7 @@ The one-page user guide is in [`site/index.html`](site/index.html) and is config
 
 - Windows 10 or 11 x64
 - .NET 10 SDK
-- Two active and distinct audio output devices
+- Two to ten active and distinct audio output devices
 
 ## Run the app from source
 
@@ -57,7 +57,7 @@ From the repository root:
 dotnet run --project .\TwoEars.App\TwoEars.App.csproj
 ```
 
-Choose the first/source output and a different second output, then select **Start**. Windows audio is temporarily routed to the selected first output while TwoEars runs. Stop playback to restore the previous Windows output. The second-device slider controls the copied stream.
+Choose the first/source output, set the total device count (2–10), select a different output for each copy, then select **Start**. Windows audio is temporarily routed to the selected first output while TwoEars runs. Stop playback to restore the previous Windows output. Each copy's slider controls its own copied stream.
 
 ## Run the G1 console prototype
 

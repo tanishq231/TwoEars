@@ -8,10 +8,10 @@ This file records only work and checks that have actually happened. The feature 
 |---|---|---|---|---|
 | Understand | GPT-6 | Unknown / not exposed | Complete | None |
 | Plan | GPT-6 | Unknown / not exposed | Complete | None |
-| Build | GPT-6 | Unknown / not exposed | Complete (self-contained EXE published locally) | None |
-| Test | GPT-6 | Unknown / not exposed | In progress (G2/G3 hardware check pending) | None |
-| Review | GPT-6 | Unknown / not exposed | Complete | None |
-| Document | GPT-6 | Unknown / not exposed | Complete (Netlify page prepared; deployment pending) | None |
+| Build | GPT-6 | Unknown / not exposed | Complete (10-device selection and independent copy volume implemented; compilation passed) | None |
+| Test | GPT-6 | Unknown / not exposed | In progress (latest crash-handling and layout changes await user's hardware/UI check) | None |
+| Review | GPT-6 | Unknown / not exposed | Complete (source reviewed; hardware behavior not verified) | None |
+| Document | GPT-6 | Unknown / not exposed | Complete (app instructions, hardware checklist, and local website updated; deployment pending) | None |
 | Ship | GPT-6 | Unknown / not exposed | In progress (v0.1.0 EXE release live; Netlify site held for hardware test) | [v0.1.0](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0) |
 | Automate | GPT-6 | Unknown / not exposed | In progress (release workflow succeeded; Netlify setup pending) | None |
 
@@ -40,6 +40,90 @@ This file records only work and checks that have actually happened. The feature 
 - **Commit link:** None.
 
 ## Build
+
+### Multi-device UI usability pass
+
+- **Task:** Make the multi-output selection screen clearer and fit all selected output controls without making the user scroll.
+- **Exact prompt:** “Make this UI cool and easy to use right now it is confusing and we have to scroll down to see the devices . Use the jira asthetic and easy to use ui ux”.
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The user reported that the 10-device form required scrolling and did not make device selection clear.
+- **Result:** Replaced the tall, single-column copy list with a compact responsive grid, made the source selector a short dedicated row, numbered copies and source roles, and grouped the total-device selector with the copy section. Enlarged the default window to provide room for all nine copy controls.
+- **How checked:** Source-reviewed the layout dimensions and responsive tile sizing. `dotnet publish .\TwoEars.App\TwoEars.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true --output .\artifacts\publish` completed; `git diff --check` passed. The app has not been run or checked on the user's screen/hardware.
+- **Problems and fixes:** The previous right-side single column was too narrow and tall for many outputs. The copy list now wraps across up to three columns and has scrolling disabled.
+- **Commit link:** None.
+
+### Header text clipping fix
+
+- **Task:** Fix the clipped subtitle visible beneath the app title.
+- **Exact prompt:** “what is this some words are cut here” (with screenshot showing the TwoEars header subtitle clipped).
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The screenshot indicates the header content extends to the bottom edge of its fixed-height layout row.
+- **Result:** Increased the header row and window height so the subtitle has clear space below it, while retaining the compact copy grid. This fix is included in the readability pass below.
+- **How checked:** Source-reviewed the header row and label coordinates. The Release publish for the combined UI changes is recorded below; no visual test on the user's PC was performed.
+- **Problems and fixes:** The previous 72-pixel header row left the subtitle at its lower boundary; expanded it to 90 pixels.
+- **Commit link:** None.
+
+### Overall UI readability pass
+
+- **Task:** Improve the interface's readability, clarity, and visual flow.
+- **Exact prompt:** “improve overall readability of the ui and ux make it seemless to loook at”.
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The user asked for the device-selection interface to feel easier to scan and less confusing.
+- **Result:** Replaced clipped/technical section copy with shorter sentence-case labels, clarified the source and copy roles, added a visible “Volume” label to each copy slider, and simplified the Start/Stop and footer instructions. The 2–10 device responsive grid remains in place.
+- **How checked:** `dotnet publish .\TwoEars.App\TwoEars.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true --output .\artifacts\publish` completed. `git diff --check` was run. No screenshot review or hardware test was performed.
+- **Problems and fixes:** The earlier interface relied on small uppercase labels and unlabeled sliders; added clearer words and a stronger hierarchy.
+- **Commit link:** None.
+
+### Audio failure containment and overlapping labels
+
+- **Task:** Address repeated audio interruptions and overlapping or clipped UI text reported by the user.
+- **Exact prompt:** “I found 2 issues here the audio is crashing again and again and also the ui is also not consistent some of the text seems to be overlapping fix those issues” (with screenshot).
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** Audio failures need to stop safely and tell the user which stage/device failed; the screenshot shows the header text and copy cards colliding.
+- **Result:** Added playback-stop and loopback-stop error reporting, guarded resource disposal so one failed device cleanup cannot prevent the remaining devices from being released, and deduplicated simultaneous audio fault notifications. Increased requested capture/playback buffers from 20 ms to 40 ms to reduce sensitivity to driver scheduling; this may add some buffering and is not a zero-delay guarantee. Replaced the header's overlapping fixed-position labels with a table layout and increased copy card size/spacing; two copies now use the available width more fully.
+- **How checked:** The Release self-contained `win-x64` publish completed successfully. `git diff --check` passed. The revised interface and audio handling have not been exercised on the user's PC or hardware.
+- **Problems and fixes:** The previous 20 ms request was aggressive for multiple active render streams, and the fixed-position header/short copy cards caused visual collisions. The actual hardware interruption cause remains unconfirmed; the new status path should expose an error if the capture or an output stops.
+- **Commit link:** None.
+
+### Output count and small-screen layout
+
+- **Task:** Show the user how many active outputs Windows found, identify when the discovered count exceeds TwoEars' 10-device cap, and keep controls and instructions inside the visible window.
+- **Exact prompt:** “give no of devices to user they can connect and when devices limit exceeds give a error or tag”; “stop audio box is cut and also Play laptop .... is cut so resolve that issue”.
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The user needs to see the available-output count and the cap, and the screenshot shows the window height cuts off the bottom controls and helper text.
+- **Result:** Added an active-output count badge that changes to a warning when more than 10 are found, and a status message naming the 10-total limit. Reduced the default window height and made copy-card heights adapt to the available space, preserving the selected outputs grid.
+- **How checked:** The Release self-contained `win-x64` publish completed successfully; `git diff --check` passed. The UI has not been visually reviewed on the user's display and has not been hardware-tested.
+- **Problems and fixes:** Fixed-size window/card sizing caused content to extend below the visible screen. Replaced fixed copy-card height with a computed height based on current window size and copy count.
+- **Commit link:** None.
+
+### Keep copy volume sliders active during playback
+
+- **Task:** Ensure each copy's audio level slider stays enabled after audio starts so the user can adjust it live.
+- **Exact prompt:** “the audio bar should work when started” (with screenshot showing the copy volume slider disabled during playback).
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The slider is bound to `SetDestinationVolume` and should remain interactive while the relay is running.
+- **Result:** Moved slider enabled-state management into the common button/control refresh. Startup can disable the slider while busy; after startup it becomes enabled again, including during playback.
+- **How checked:** Source reviewed the `StartAsync` busy-state sequence and `UpdateButtons` control enablement. The self-contained Release `win-x64` publish completed successfully; hardware slider response is not yet confirmed.
+- **Problems and fixes:** `UpdateDeviceStatus()` disabled sliders while `_busy` was true, but the subsequent `SetBusy(false)` only refreshed buttons and did not re-enable them. `UpdateButtons()` now sets each slider from the current busy state.
+- **Commit link:** None.
+
+### Up to 10 devices with separate copy volumes
+
+- **Task:** Let the user select a total of 2–10 audio devices (one source and up to nine copies), with an independent volume slider for every copy; update the website copy to match.
+- **Exact prompt:** “I want user decide the number of devices can you do that”; “we will restrict it to 10”; clarification: “10 total (1 source + up to 9 copies)”; “also make changes in website”.
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** The user explicitly requested configurable device count capped at 10 total and per-copy volume controls.
+- **Result:** Added a 2–10 total-device selector, up to nine distinct destination rows, independent per-destination volume sliders, and relay fan-out to separate playback buffers. Updated the visitor page, README, hardware checklist, and project rules. Created an updated local self-contained test executable at `artifacts/publish/TwoEars-win-x64.exe`. The feature has not been verified on physical devices.
+- **How checked:** Initial solution build succeeded with 0 warnings and 0 errors before a follow-up edit. The final Release `dotnet publish` completed successfully; no audio playback or hardware test was run. `git diff --check` passed.
+- **Problems and fixes:** The relay interface needed to accept a list of destination IDs and per-device volume updates. It now validates distinct source/copy IDs and supports a maximum of nine copies. A follow-up Debug build was blocked because an older running app locked its output DLL; Release publish succeeded to a separate output. NuGet vulnerability metadata could not be fetched (`NU1900`) in this environment. No hosted page or release was updated.
+- **Commit link:** None.
 
 - **Task:** Create `AGENTS.md`, `docs/EVIDENCE.md`, and the G1 console program.
 - **Exact prompt:** “STEP 3: Build only gate G1: a console program that lists my audio output devices, captures the default one with WASAPI loopback and plays it on a second device I choose. Never play it back to the captured device.”
@@ -221,6 +305,16 @@ This file records only work and checks that have actually happened. The feature 
 
 ## Review
 
+- **Task:** Review multi-output selection, duplicate protection, and per-copy volume handling.
+- **Exact prompt:** “I want user decide the number of devices can you do that”; “we will restrict it to 10”; “10 total (1 source + up to 9 copies)”.
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** Selecting up to 10 endpoints requires every selected output to remain distinct and each copy volume control to affect only its matching output.
+- **Result:** Source and copy IDs are checked for uniqueness; the UI filters already selected endpoints from later rows and disables Start unless all requested rows are populated. Each row applies volume by device ID. Hardware playback is still unverified.
+- **How checked:** Source review plus a successful solution build; no test suite or physical audio check was run.
+- **Problems and fixes:** Device-count selection can exceed the number of currently active outputs, but Start remains disabled until enough distinct endpoints are selected. The hardware checklist now covers multi-copy volume isolation.
+- **Commit link:** None.
+
 - **Task:** Review G1 and G2 source for device separation, bounded buffering, UI gating, and cleanup.
 - **Exact prompt:** “Never play it back to the captured device.”; “a classic theme will do”
 - **Model:** GPT-6.
@@ -232,6 +326,16 @@ This file records only work and checks that have actually happened. The feature 
 - **Commit link:** None.
 
 ## Document
+
+- **Task:** Document the 2–10 total-device configuration and update website instructions.
+- **Exact prompt:** “I want user decide the number of devices can you do that”; “we will restrict it to 10”; “10 total (1 source + up to 9 copies)”; “also make changes in website”.
+- **Model:** GPT-6.
+- **Reasoning level:** Unknown / not exposed.
+- **Why chosen:** Local instructions and public-facing download copy must describe the same supported device-count flow before the user tests the app.
+- **Result:** Updated `AGENTS.md`, `README.md`, `docs/HARDWARE-CHECKLIST.md`, and `site/index.html`. The site remains local and has not been deployed.
+- **How checked:** Reviewed changed wording for 2–10 total outputs and the distinction between one source and up to nine copies.
+- **Problems and fixes:** Existing docs referred to exactly two devices; updated them to match the new requested cap and independent copy controls.
+- **Commit link:** None.
 
 - **Task:** Create and update project instructions and the evidence pack with the user's gate confirmation and G2 build record.
 - **Exact prompt:** “STEP 1: Create AGENTS.md from the specification, including all the rules below. STEP 2: Create docs/EVIDENCE.md as my Codex Evidence Pack. Use it instead of the EVIDENCE.md named in the specification. - Add a summary table: Stage | Model | Reasoning level | Status | Commit link - Add a section for each stage: Understand, Plan, Build, Test, Review, Document, Ship, Automate - Each section records: task, exact prompt, model, reasoning level, why it was chosen, result, how it was checked, problems and fixes, commit link - Mark unstarted stages “Not started””

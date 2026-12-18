@@ -2,19 +2,19 @@
 
 ## Project context
 
-TwoEars is a Windows 10/11 x64 application, built solo in one week. Its purpose is to play one laptop's audio on two separate audio devices, each eventually with independent volume control. The feature specification is a draft; requirements are not evidence that behavior has been implemented or tested.
+TwoEars is a Windows 10/11 x64 application, built solo in one week. Its purpose is to play one laptop's audio on up to 10 separate audio devices total: one selected source and up to nine independently controlled copies. The feature specification is a draft; requirements are not evidence that behavior has been implemented or tested.
 
 ## Scope
 
-The planned app lists active Windows audio outputs, lets the user select a first/source output and a distinct second output, captures the first with WASAPI loopback, and plays a copy on the second. Preselect the current Windows default for the first output. The UI includes Start/Stop and the user-requested second-device volume slider; the specification also calls for a 0–500 ms delay control for the second output. It should explain missing, disconnected, or unsupported devices. Delivery plans include a self-contained release and a one-page download site.
+The app lists active Windows audio outputs, lets the user select a first/source output and 1–9 distinct copy outputs (2–10 total devices), captures the first with WASAPI loopback, and plays copies on all selected outputs. Preselect the current Windows default for the first output. The UI includes Start/Stop and an independent volume slider for each copy. Show all selected output controls together in a responsive grid without vertical scrolling at the standard window size. It should explain missing, disconnected, or unsupported devices. Delivery plans include a self-contained release and a one-page download site.
 
-Out of scope: accounts, cloud services, in-app AI, recording or saving audio, more than two devices, custom drivers, mobile/macOS versions, themes, and auto-update. Do not add these.
+Out of scope: accounts, cloud services, in-app AI, recording or saving audio, more than 10 total devices, custom drivers, mobile/macOS versions, themes, and auto-update. Do not add these.
 
 ## Business and implementation rules
 
-- The selected second device must never be the source device; prevent feedback by comparing stable device IDs and refuse same-device playback.
-- Start must require a valid second device.
-- Delay applies only to the second device. The UI must say the source cannot be delayed.
+- Every selected copy device must be distinct from the source and all other copies; prevent feedback by comparing stable device IDs and refuse duplicates.
+- Start must require at least one valid copy device; the user selects total device count from 2 through 10.
+- Apply each copy's volume independently. Do not imply this changes that device's Windows system volume.
 - On disconnect, default-device change while running, or audio error, stop safely, explain the cause, and do not crash.
 - Audio stays in a short, bounded in-memory buffer. Never write it to disk or send it over a network. Delay must not grow during long playback.
 - Stop and exit must release audio resources.
@@ -24,7 +24,7 @@ Out of scope: accounts, cloud services, in-app AI, recording or saving audio, mo
 - Treat capture and playback buffer durations as requests, not guaranteed end-to-end latency. Do not claim device synchronization until the user verifies it; Bluetooth transport latency is device-dependent.
 - When Start is pressed, temporarily make the selected first device the Windows default output so system audio reaches the loopback source. Restore the prior Windows defaults on Stop/exit, but preserve a different default the user selected manually while playback was running.
 - Verify on physical hardware whether changing source volume also changes the captured copy. Protected video and some audio modes may not be captured; test and record actual results.
-- The user confirmed G1 works on hardware on 2026-12-16. The user is testing G2 and reported device-selection and delay issues. The user explicitly requested a second-device volume slider, now included in the active work. Stop for hardware feedback before adding more controls.
+- The user confirmed G1 works on hardware on 2026-12-16. The user is testing the WinForms app; hardware behavior is not assumed. The user requested independent copy volumes and later expanded the product to a user-selected total of up to 10 devices.
 
 ## Planned technical direction
 
@@ -34,7 +34,7 @@ The specification names C#, .NET 10, WinForms, NAudio, and xUnit. Its suggested 
 
 1. G1 (day 1): console prototype plays one video on both devices. **User confirmed this gate passed on 2026-12-16.**
 2. G2 (day 2): UI Start and Stop. **Under user hardware test, with reported issues being corrected.**
-3. G3 (day 3): volume and delay change during playback. **The user explicitly requested the second-device volume slider; do not add further controls until the current build is checked.**
+3. G3 (day 3): independent volume changes for each selected copy during playback. Delay control remains unimplemented and awaits the user's hardware feedback/prioritization.
 4. G4 (day 4): unplugging either device does not crash.
 5. G5 (day 5): automated tests pass and 20 minutes of playback has no growing delay or crash.
 6. G6 (day 6): self-contained release runs on a second laptop without installing .NET.
@@ -54,5 +54,5 @@ For this work, use `docs/EVIDENCE.md` as the Evidence Pack (the user's explicit 
 - Work on one gate at a time; stop after each gate for the user's real-device test.
 - Never claim hardware behavior works unless the user confirms it.
 - After each task, report changed files and suggest a commit message.
-- G1 passed by user confirmation on 2026-12-16. Correct the user's G2 device-selection issue, honor their explicit request for the second-device volume slider, then give run/test instructions and stop for hardware feedback.
+- G1 passed by user confirmation on 2026-12-16. Support the user's explicit 10-total-device selection request and independent per-copy volume, then give run/test instructions and stop for hardware feedback.
 - Do not infer unresolved specification decisions: workshop lifecycle-stage names, submission deadline, physical test devices, or an organizer-provided evidence template. The user supplied the stage names and evidence format for this Evidence Pack.
