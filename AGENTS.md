@@ -36,7 +36,7 @@ The specification names C#, .NET 10, WinForms, NAudio, and xUnit. Its suggested 
 ## Gates and stop conditions
 
 1. G1 (day 1): console prototype plays one video on both devices. **User confirmed this gate passed on 2026-12-16.**
-2. G2 (day 2): UI Start and Stop. **Under user hardware test, with reported issues being corrected.**
+2. G2 (day 2): UI Start and Stop. **User reports audio works on one wired-source/Bluetooth-copy pair; other G2 routing and volume checks were not separately described.**
 3. G3 (day 3): source and second-device volume changes during playback; the 0–500 ms delay control remains unimplemented pending user confirmation.
 4. G4 (day 4): unplugging either device does not crash.
 5. G5 (day 5): automated tests pass and 20 minutes of playback has no growing delay or crash.
@@ -47,7 +47,7 @@ Do not start a later gate until the user tests and confirms the current gate. Th
 
 ## Delivery and evidence
 
-The eventual delivery plan is a public GitHub repository with commit history, `AGENTS.md`, and `README.md`; a GitHub Release with a self-contained `win-x64` `TwoEars-win-x64.exe`; a Netlify site published from `/site`; and a Codex Evidence Pack. The user chose Netlify instead of GitHub Pages. Keep the visitor page separate from `docs/EVIDENCE.md` so the Evidence Pack is not part of the site deployment. Do not publish or push the Netlify site until the user completes the current hardware check and confirms they want it published. Do not invent repository, release, page, or commit links. Record only links that exist.
+The eventual delivery plan is a public GitHub repository with commit history, `AGENTS.md`, and `README.md`; a GitHub Release with a self-contained `win-x64` `TwoEars-win-x64.exe`; a Netlify site published from `/site`; and a Codex Evidence Pack. The user chose Netlify instead of GitHub Pages. Keep the visitor page separate from `docs/EVIDENCE.md` so the Evidence Pack is not part of the site deployment. The user has completed the reported audio hardware check and said the site will be deployed to Netlify. Do not claim deployment until verified. Do not invent repository, release, page, or commit links. Record only links that exist.
 
 For this work, use `docs/EVIDENCE.md` as the Evidence Pack (the user's explicit replacement for the specification's generic `EVIDENCE.md` name). Include a summary table with Stage, Model, Reasoning level, Status, and Commit link, and sections for Understand, Plan, Build, Test, Review, Document, Ship, and Automate. For each section record task, exact prompt, model, reasoning level, why chosen, result, check, problems/fixes, and commit link. Mark stages not begun as `Not started`. Update evidence after every task. Record the model as GPT-6 and reasoning level as `unknown / not exposed` unless the user supplies a different label. Never fabricate results, checks, models, reasoning levels, or links.
 

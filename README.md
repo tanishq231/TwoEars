@@ -28,13 +28,13 @@ For manual drag-and-drop deployment, upload the contents of `site/` (currently j
 
 ## Current status
 
-- G1 console prototype: the prior user report is not a verification of the current WinForms build; the current app still needs the user's hardware check.
-- WinForms app: supports one source and one copy device. Routing, output restoration, volume controls, and latency still need the user's hardware check.
+- G1 console prototype: the user confirmed G1 worked on hardware on 2026-12-16; this does not verify the current WinForms app.
+- WinForms audio: the user confirmed the current two-device build plays correctly on one wired-source and Bluetooth-copy pair. Device models and test duration were not recorded; this does not verify another laptop or every routing, volume, disconnect, and long-duration case.
 - Windows default output switching relies on an undocumented Windows interface. The user must test it on this laptop and another laptop before relying on it.
 - The specified 0–500 ms delay slider for the second device does not currently exist. It has not been added pending user confirmation.
 - The `v0.1.0` GitHub Release contains a self-contained `win-x64` executable.
-- Netlify files are prepared locally but the site is not published until the app's hardware check is complete.
-- Use [the hardware check](docs/HARDWARE-CHECKLIST.md) before treating current app behavior as verified.
+- Netlify files are prepared locally; deployment is pending a Netlify connection in this environment.
+- See [the hardware check](docs/HARDWARE-CHECKLIST.md) for cases not included in the user's confirmation.
 
 Future work: Experiments with more than two devices showed reliability and sync problems and were not included.
 

@@ -8,11 +8,11 @@ This file records only work and checks that have actually happened. The feature 
 |---|---|---|---|---|
 | Understand | GPT-6 | Unknown / not exposed | Complete | None |
 | Plan | GPT-6 | Unknown / not exposed | Complete | None |
-| Build | GPT-6 | unknown / not exposed | Complete (two-device reduction and pre-latency 40 ms buffering built; hardware check pending) | ebc05b2 (local; not pushed) |
-| Test | GPT-6 | unknown / not exposed | Build passed; no test project exists; hardware check pending | ebc05b2 (local; not pushed) |
-| Review | GPT-6 | unknown / not exposed | Complete (two-device scope reviewed; hardware behavior not verified) | 6badfd2 (local; not pushed) |
-| Document | GPT-6 | unknown / not exposed | Complete (two-device instructions updated; site deployment pending) | 6badfd2 (local; not pushed) |
-| Ship | GPT-6 | Unknown / not exposed | In progress (v0.1.0 EXE release live; Netlify site held for hardware test) | [v0.1.0](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0) |
+| Build | GPT-6 | unknown / not exposed | Complete (two-device reduction and pre-latency 40 ms buffering built) | ebc05b2 (local; not pushed) |
+| Test | GPT-6 | unknown / not exposed | Build passed; no automated test project; user confirmed audio works on one wired-source/Bluetooth-copy pair | ebc05b2 (local; not pushed) |
+| Review | GPT-6 | unknown / not exposed | Complete (two-device scope reviewed; user confirmed audio on one device pair; other hardware/setup checks remain unreported) | 6badfd2 (local; not pushed) |
+| Document | GPT-6 | unknown / not exposed | Complete (two-device instructions updated; site redesign pending) | 6badfd2 (local; not pushed) |
+| Ship | GPT-6 | Unknown / not exposed | In progress (v0.1.0 EXE release live; user confirmed one hardware pair; Netlify deployment pending) | [v0.1.0](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0) |
 | Automate | GPT-6 | Unknown / not exposed | In progress (release workflow succeeded; Netlify setup pending) | None |
 
 Earlier multi-output experiments are preserved on branch `multi-device-experiment`. The current `main` scope is exactly two devices. Historical entries below describe work done before this reduction and are not current product claims.
@@ -378,6 +378,18 @@ RULES — Build and run the tests. Report what passed and failed. Do not add new
 - **Commit link:** None.
 
 ## Test
+
+### User confirmation of current two-device audio check
+
+- **Task:** Record the user's hardware confirmation after testing the build restored to the earlier 40 ms capture/playback requests.
+- **Exact prompt:** “ok now testing is done all is fine and working update that in evidence now is the last stage”.
+- **Model:** GPT-6.
+- **Reasoning level:** unknown / not exposed (user-provided label).
+- **Why chosen:** The user explicitly reported completing the current hardware test and asked for the result to be recorded as the final stage of this check.
+- **Result:** User reports that the tested two-device audio setup is working. Earlier in this conversation, the user identified the setup as a wired headphone source and a Bluetooth headphone copy. No device make/model, test duration, exact delay measurement, second-laptop result, or individual volume/routing/restore checks were supplied, so those are not inferred.
+- **How checked:** User confirmation in chat. This is user-reported hardware evidence; Codex did not operate or measure the devices.
+- **Problems and fixes:** The recent 20 ms tuning and 500 ms ring buffer caused dropouts per the user. Source history showed the prior configuration used 40 ms requests and a two-second `BufferedWaveProvider`; that configuration is restored at `ebc05b2`. The solution build passed; `dotnet test` found no test project and ran no automated tests.
+- **Commit link:** ebc05b2 (local; not pushed).
 
 ### 20 ms buffer build and test attempt
 
