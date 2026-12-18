@@ -1,117 +1,108 @@
 # TwoEars Evidence Pack
 
-This concise record covers the current two-device build, user-reported hardware test, and requested website/release deployment. Requirements and source review are not hardware evidence. Hardware results below are attributed to the user.
+This record distinguishes source checks from hardware results. Hardware outcomes below are attributed to the user's reports.
+
+Codex thread metadata identifies the model as GPT-6 (runtime ID `gpt-6-luna`) and reasoning effort as **medium**. No model or effort changes were recorded during this thread.
 
 ## Stage summary
 
 | Stage | Model | Reasoning level | Status | Commit link |
 |---|---|---|---|---|
-| Understand | GPT-6 | unknown / not exposed | Complete | 6badfd2 (local) |
-| Plan | GPT-6 | unknown / not exposed | Complete | d5e937c, 6badfd2 (local) |
-| Build | GPT-6 | unknown / not exposed | Complete: two-device app; 40 ms capture/playback requests and two-second bounded queue | ebc05b2 (local) |
-| Test | GPT-6 | unknown / not exposed | User reports hardware testing complete and working; app/G1 builds and app publish passed; solution tests unavailable because no test project exists | 14be7b3 (local); 86e4924 (GitHub) |
-| Review | GPT-6 | unknown / not exposed | Complete for the two-device scope; hardware result is user-reported | 6badfd2 (local) |
-| Document | GPT-6 | unknown / not exposed | Two-device documentation and responsive Netlify page updated | 9f121fa (local) |
-| Ship | GPT-6 | unknown / not exposed | GitHub v0.1.1 release and updated Netlify production deploy verified | [86e4924](https://github.com/tanishq231/TwoEars/commit/86e4924accbe4d9092bdc1cfcc3af1a4d4f89954); [v0.1.1](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.1); https://twoears.netlify.app |
-| Automate | GPT-6 | unknown / not exposed | v0.1.1 release workflow succeeded; Netlify deploy reports ready | [workflow run](https://github.com/tanishq231/TwoEars/actions/runs/50304392455); [Netlify](https://twoears.netlify.app) |
+| Understand | GPT-6 (`gpt-6-luna`) | medium | Complete | [6badfd2](https://github.com/tanishq231/TwoEars/commit/6badfd2ae8385632facac6a435490adf57b5e191) |
+| Plan | GPT-6 (`gpt-6-luna`) | medium | Complete | [d5e937c](https://github.com/tanishq231/TwoEars/commit/d5e937c52f8ad5c2bd011a4df15ae16ff01e3fab) |
+| Build | GPT-6 (`gpt-6-luna`) | medium | Two-device app; testable routing/volume rules and tests added | [fcc87fb](https://github.com/tanishq231/TwoEars/commit/fcc87fbfa4e837ebcfea65708e37fd88ec70c5e1) |
+| Test | GPT-6 (`gpt-6-luna`) | medium | 12 automated tests passed; user reports all hardware stages complete and confirms testing exact v0.1.1 release executable | [fcc87fb](https://github.com/tanishq231/TwoEars/commit/fcc87fbfa4e837ebcfea65708e37fd88ec70c5e1) |
+| Review | GPT-6 (`gpt-6-luna`) | medium | Review findings addressed; hosted Windows build/test run succeeded | [fcc87fb](https://github.com/tanishq231/TwoEars/commit/fcc87fbfa4e837ebcfea65708e37fd88ec70c5e1) |
+| Document | GPT-6 (`gpt-6-luna`) | medium | README, AGENTS, and Evidence Pack updated | [fcc87fb](https://github.com/tanishq231/TwoEars/commit/fcc87fbfa4e837ebcfea65708e37fd88ec70c5e1) |
+| Ship | GPT-6 (`gpt-6-luna`) | medium | v0.1.1 release and Netlify page verified | [v0.1.1 release](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.1); [Netlify site](https://twoears.netlify.app) |
+| Automate | GPT-6 (`gpt-6-luna`) | medium | Windows validation workflow succeeded; release workflow now builds and tests before publishing | [run 50311753876](https://github.com/tanishq231/TwoEars/actions/runs/50311753876) |
 
-All `main` commits through the release-source commit are pushed to GitHub. The experimental multi-device work remains on `multi-device-experiment`; current `main` supports exactly one source and one copy.
+The multi-device experiment remains on `multi-device-experiment`; `main` supports one source and one distinct copy.
 
 ## Understand
 
-- **Task:** Read the complete feature specification, project instructions, and existing evidence before changing scope.
-- **Exact prompt:** “Read it fully, plus AGENTS.md and docs/EVIDENCE.md, before changing anything.”
-- **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
-- **Why chosen:** Required to align implementation and documentation with the original two-device specification.
-- **Result:** Read the full specification and repository guidance; identified the two-device scope and evidence rules.
-- **How checked:** Read `TwoEars-Feature-Specification.md`, `AGENTS.md`, and this evidence file.
-- **Problems/fixes:** The experimental branch was preserved before returning to `main`.
-- **Commit link:** 6badfd2 (local).
+- **Task:** Read the specification, project instructions, and existing evidence before reducing scope.
+- **Prompt excerpt:** “Read it fully, plus AGENTS.md and docs/EVIDENCE.md, before changing anything.”
+- **Model:** GPT-6 (`gpt-6-luna`). **Reasoning level:** medium.
+- **Why chosen:** Establish the original two-device scope and evidence rules.
+- **Result:** Confirmed the app should use one source and one separate copy; preserved the experimental branch before changing `main`.
+- **How checked:** Read the feature spec, `AGENTS.md`, and this Evidence Pack; reviewed Git history.
+- **Problems/fixes:** Multi-device work was kept on its own branch.
+- **Commit link:** [6badfd2](https://github.com/tanishq231/TwoEars/commit/6badfd2ae8385632facac6a435490adf57b5e191).
 
 ## Plan
 
-- **Task:** Preserve the multi-device experiment and restore the app to one source plus one distinct copy.
-- **Exact prompt:** “Exactly two devices: one source and one copy.”; “Do not use force pushes, hard resets or deletions of history.”
-- **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
-- **Why chosen:** The user reported broadcast/crash problems beyond two devices and directed a return to the original scope.
-- **Result:** Preserved current experimental work on `multi-device-experiment`; returned to `main` for the two-device implementation.
-- **How checked:** Reviewed branch and commit history; current UI/relay expose one source and one different copy.
-- **Problems/fixes:** None recorded beyond superseding the experimental multi-device UI on `main`.
-- **Commit link:** d5e937c, 6badfd2 (local).
+- **Task:** Return `main` to exactly two devices and retain safe audio cleanup.
+- **Prompt excerpt:** “Exactly two devices: one source and one copy.”; “The copy device must never be the source device.”
+- **Model:** GPT-6 (`gpt-6-luna`). **Reasoning level:** medium.
+- **Why chosen:** The user reported broadcast and crash problems beyond two devices.
+- **Result:** `main` uses one source and one distinct copy; the experiment remains on `multi-device-experiment`.
+- **How checked:** Reviewed source/copy selection, stable ID comparison, branch state, and history.
+- **Problems/fixes:** None beyond removing the multi-copy scope from `main`.
+- **Commit link:** [d5e937c](https://github.com/tanishq231/TwoEars/commit/d5e937c52f8ad5c2bd011a4df15ae16ff01e3fab).
 
 ## Build
 
-- **Task:** Reduce the app to two devices, retain the v0.1.0-style UI, and restore the earlier audio buffering after the tighter-buffer experiment caused audible dropouts.
-- **Exact prompt:** “The copy device must never be the source device.”; “you can make ui look like v0.1.0”; “It was just 1 sec delay on second device. But now audio is breaking”.
-- **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
-- **Why chosen:** Keep the requested product scope and return to the configuration the user reported as previously continuous.
-- **Result:** One source and one distinct copy remain. Final relay requests 40 ms capture/playback buffers and uses a two-second bounded `BufferedWaveProvider`. The 20 ms/500 ms custom-ring experiment was removed after the user reported dropouts. The 0–500 ms delay slider is absent. Windows default switching remains and uses an undocumented interface.
-- **How checked:** Solution build to `artifacts/verify-40ms/` succeeded with 0 warnings and 0 errors; `git diff --check` passed.
-- **Problems/fixes:** The 20 ms/500 ms tuning caused audible breaks according to the user; the earlier 40 ms/two-second configuration was restored.
-- **Commit link:** 6badfd2, ebc05b2 (local).
+- **Task:** Extract testable device-pair and independent-volume logic without expanding app scope.
+- **Prompt excerpt:** “Ask Codex to find out why and fix it so the solution builds cleanly”; “Ask for a small `TwoEars.Tests` project covering the same-device check, the Start rules and the volume logic.”
+- **Model:** GPT-6 (`gpt-6-luna`). **Reasoning level:** medium.
+- **Why chosen:** Make core start rules and separate volume state directly testable.
+- **Result:** Added `AudioRoutingRules` and `AudioVolumeLevels`, wired them into the UI and relay, added `TwoEars.Tests`, and made release automation build/test before publishing.
+- **How checked:** Single-worker solution build succeeded; hosted Windows/.NET 10 validation run succeeded.
+- **Problems/fixes:** Default parallel build in this managed shell failed after MSBuild server startup failed, with no compiler errors. `-m:1` succeeded locally; the standard commands also succeeded in hosted CI.
+- **Commit link:** [fcc87fb](https://github.com/tanishq231/TwoEars/commit/fcc87fbfa4e837ebcfea65708e37fd88ec70c5e1).
 
 ## Test
 
-- **Task:** Record solution checks and the user's final hardware-test confirmation.
-- **Exact prompt:** “ok now testing is done all is fine and working update that in evidence now is the last stage”; “all the testing is done, and hardware and everything is working fine”.
-- **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
-- **Why chosen:** The user explicitly reported completing their testing and asked for a concise evidence record.
-- **Result:** User reports testing complete and TwoEars working on hardware. Earlier the user identified the tested pair as wired headphones for source and Bluetooth headphones for copy. No device make/model or test duration was provided. This is a user report, not an independent hardware measurement.
-- **How checked:** User confirmation in chat. Build succeeded with 0 warnings and 0 errors. `dotnet test` exited 0, but `TwoEars.sln` contains no test project, so no automated tests ran.
-- **Problems/fixes:** No automated test project exists; no unreported test cases or device details are inferred.
-- **Commit link:** ebc05b2, 14be7b3 (local).
+- **Task:** Add and run automated checks, and record the user's hardware verification.
+- **Prompt excerpt:** “There are no automated tests.”; “all states are done and app is working so make changes in doc likewise.”
+- **Model:** GPT-6 (`gpt-6-luna`). **Reasoning level:** medium.
+- **Why chosen:** Cover same-device rejection, required Start selections, and independent volume state.
+- **Result:** 12 automated tests passed. The user reports all project/hardware stages complete and working, and confirmed testing the exact v0.1.1 release executable. The user previously described a wired-source/Bluetooth-copy pair. Device models and per-test durations were not provided.
+- **How checked:** `dotnet build .\TwoEars.sln --configuration Release -m:1 --no-restore` succeeded; `dotnet test .\TwoEars.sln --configuration Release -m:1 --no-restore` passed 12/12. GitHub validation run [50311753876](https://github.com/tanishq231/TwoEars/actions/runs/50311753876) completed successfully on Windows with .NET 10. The v0.1.1 asset is [here](https://github.com/tanishq231/TwoEars/releases/download/v0.1.1/TwoEars-win-x64.exe); its hardware result is user-reported, not independently measured here.
+- **Problems/fixes:** The solution previously had no test project, so `dotnet test` failed. Added `TwoEars.Tests`; tests now run and pass.
+- **Commit link:** [fcc87fb](https://github.com/tanishq231/TwoEars/commit/fcc87fbfa4e837ebcfea65708e37fd88ec70c5e1).
 
 ## Review
 
-- **Task:** Review the two-device boundary, duplicate prevention, cleanup, current product claims, and reported hardware outcome.
-- **Exact prompt:** “The copy device must never be the source device.”; “Do not claim any hardware behaviour works. I will confirm it.”
-- **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
-- **Why chosen:** Review scope and user-confirmed behavior without extending claims beyond the report.
-- **Result:** Current app/documentation describe two devices only; source and copy IDs are checked for equality; no claim of zero delay or guaranteed synchronization is made. User reports the wired/Bluetooth pair works.
-- **How checked:** Source review, repository searches, `git diff --check`, solution build, and the user's hardware confirmation.
-- **Problems/fixes:** Default-output switching still depends on an undocumented Windows interface; no second-laptop result is recorded here.
-- **Commit link:** 6badfd2, 14be7b3 (local).
+- **Task:** Review evidence claims, app start validation, volume routing, build/test behavior, and stale GitHub Pages deployment state.
+- **Prompt excerpt:** “Complete overclaims.”; “Review shows no real findings. Ask Codex to review the code, then record what it found and fixed.”
+- **Model:** GPT-6 (`gpt-6-luna`). **Reasoning level:** medium.
+- **Why chosen:** Address the reported engineering and evidence gaps using current source and service state.
+- **Result:** Found duplicated pair validation and no unit-test seam for routing/volume logic; centralized the rules and covered them with tests. The old Pages workflow has no tracked workflow file; GitHub Pages API reports no Pages site configured. The failed historical Actions run remains history only.
+- **How checked:** Source review, searches, `git diff --check`, 12 local tests, hosted Windows CI, and public GitHub Pages/workflow API checks.
+- **Problems/fixes:** The MSBuild failure was specific to parallel worker startup in this managed shell; local single-worker build/test passed and hosted standard build/test passed.
+- **Commit link:** [fcc87fb](https://github.com/tanishq231/TwoEars/commit/fcc87fbfa4e837ebcfea65708e37fd88ec70c5e1).
 
 ## Document
 
-- **Task:** Update two-device messaging, streamline this evidence pack, and refresh the Netlify download page; remove the obsolete hardware checklist.
-- **Exact prompt:** “Update the README, site/index.html, AGENTS.md and any UI text so they all say two devices only.”; “change the website look and we will deploy our app to netlify”; “only include what is necessary in evidence pack”; “remove the hardware-checklist”.
-- **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
-- **Why chosen:** Current code, visitor instructions, and project evidence must match the reduced scope and confirmed status.
-- **Result:** Updated `README.md`, `AGENTS.md`, and `site/index.html`; removed `docs/HARDWARE-CHECKLIST.md`. The page has responsive layout, no hardware-type compatibility list, and a clear copy-delay/synchronization caveat. The requested Future work sentence is present. `netlify.toml` publishes `site/`.
-- **How checked:** Reviewed links, copy, responsive breakpoints, and publish directory; `git diff --check` passed. A local browser preview was unavailable; live verification follows deployment.
-- **Problems/fixes:** Removed duplicated historical task logs while keeping one concise record for each lifecycle stage.
-- **Commit link:** 14be7b3, 9f121fa, b847da2 (local).
+- **Task:** Shorten and update project docs; record current model, reasoning level, test status, and user-confirmed hardware status.
+- **Prompt excerpt:** “AGENTS.md: It's long, repeats itself and still reads like day 1”; “all states are done and app is working so make changes in doc likewise.”
+- **Model:** GPT-6 (`gpt-6-luna`). **Reasoning level:** medium.
+- **Why chosen:** Align project instructions, README, and evidence with the current two-device app and completed user-reported stages.
+- **Result:** Shortened `AGENTS.md`; README describes current project/tests without G1; all evidence prompts are labeled “Prompt excerpt”; commit references are clickable; v0.1.1 is the current release; removed the private Netlify dashboard link. Recorded the user's confirmation of the exact release executable and all stages, without inventing device models or durations.
+- **How checked:** Searched the docs for stale release/status text, private Netlify dashboard links, missing model/effort values, and G1 in README; `git diff --check` passed.
+- **Problems/fixes:** Historical long gate instructions and unlinked local commit labels were replaced by concise current status and full public commit links.
+- **Commit link:** [fcc87fb](https://github.com/tanishq231/TwoEars/commit/fcc87fbfa4e837ebcfea65708e37fd88ec70c5e1).
 
 ## Ship
 
-- **Task:** Check the current GitHub release/deployment and publish the refreshed page on Netlify.
-- **Exact prompt:** “also check github realease deployment and commit the code”; “we will deploy our app to netlify”.
-- **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
-- **Why chosen:** The user requested verification of the release and publication of the page after confirming hardware testing.
-- **Result:** GitHub release `v0.1.0` is published with `TwoEars-win-x64.exe` (49.5 MB), built from tag commit `649771b`. Its release workflow succeeded. Netlify production deploy `6b25316e2c0beb2411f07caa` reports `ready` and contains the `index.html` page.
-- **How checked:** [Release](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0), [successful release workflow](https://github.com/tanishq231/TwoEars/actions/runs/49806270579), [failed GitHub Pages workflow](https://github.com/tanishq231/TwoEars/actions/runs/49806198560), [live Netlify site](https://twoears.netlify.app), and [Netlify project](https://app.netlify.com/projects/twoears). Netlify reports the deploy ready; the web fetch tool could not retrieve the public page, so page rendering was not independently verified here.
-- **Problems/fixes:** The GitHub Pages deployment failed because Pages was not configured. The user selected Netlify. The initial whole-repository deploy command was blocked by automatic review because it would transmit source/evidence beyond the site; the safer deployment packages only the public `site/` content.
-- **Commit link:** 9f121fa (local site); b847da2 (local Netlify ignore rule).
+- **Task:** Check the GitHub release and Netlify download page.
+- **Prompt excerpt:** “Release the updated app, make changes in deployment and add updated code.”
+- **Model:** GPT-6 (`gpt-6-luna`). **Reasoning level:** medium.
+- **Why chosen:** Confirm the current public download points to the current Windows executable.
+- **Result:** GitHub v0.1.1 is published with `TwoEars-win-x64.exe`; Netlify production deployment is ready. Netlify hosts the static page, not the app; its download buttons target GitHub's latest release. The user confirms testing the exact v0.1.1 asset on hardware.
+- **How checked:** [v0.1.1 release](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.1); release workflow [50304392455](https://github.com/tanishq231/TwoEars/actions/runs/50304392455); [live site](https://twoears.netlify.app), fetched with HTTP 200 and byte-matched to `site/index.html`; the latest-download route returned the v0.1.1 executable with HTTP 200. Netlify deploy `6b2534518a4b5aeb2e7cc383` reports ready.
+- **Problems/fixes:** The GitHub Pages deployment failed historically; GitHub Pages is now unconfigured and no Pages workflow file is tracked. Netlify remains the selected host.
+- **Commit link:** [86e4924](https://github.com/tanishq231/TwoEars/commit/86e4924accbe4d9092bdc1cfcc3af1a4d4f89954).
 
 ## Automate
 
-- **Task:** Record release and site deployment automation status.
-- **Exact prompt:** “we will deploy our app to netlify”; original release workflow request: “I want this program to be in .exe format”.
-- **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
-- **Why chosen:** Release automation and a reproducible static-site publish directory are part of the delivery plan.
-- **Result:** `.github/workflows/create-release.yml` successfully produced the v0.1.0 release asset from tag `649771b`. A one-page Netlify production deployment reports ready.
-- **How checked:** GitHub Actions release run succeeded; GitHub Pages run failed as recorded above. Netlify deploy `6b25316e2c0beb2411f07caa` reports `ready` with `index.html`; web fetch did not retrieve the page.
-- **Problems/fixes:** Netlify Git/CLI connection is not linked to the repository; use a one-off deploy containing only the public site files.
-- **Commit link:** 649771b (release); current site commit recorded under Document.
-
-## Updated release and site
-
-- **Task:** Publish updated repository code, release the updated app, refresh the Netlify deployment, remove the hardware checklist, and keep the README to current project information.
-- **Exact prompt:** “now do the github changes. Release the updated app, make changes in deployment and add updated code”; “remove the hardware-checklist and also check the release that we are going to upload is same as that to current netlify deployed app”; “change the readme I don't think their is any need to write about anything about G1 only project related data in readme”.
-- **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
-- **Why chosen:** The user requested publishing the prepared two-device build and checking the website's download target against the updated app.
-- **Result:** Pushed the updated code to `main` at commit `86e4924accbe4d9092bdc1cfcc3af1a4d4f89954`, removed `docs/HARDWARE-CHECKLIST.md`, and published GitHub release `v0.1.1`. The README now describes only the current app and repository, without G1 history or run/build instructions. The Netlify site is a static download page, not the application binary; its download buttons target GitHub's latest executable. The refreshed production deploy is ready. The locally published win-x64 artifact has SHA-256 `6d2ef11c1ddea212c0beac8f0bd0c0830dadefe60e31e31c209e0b6e443fc637` (51,921,251 bytes); the GitHub release download has SHA-256 `44638eecfed573eae1a5e7b2f4307b22f5c507b86129390d2b94908271103a42` (51,921,249 bytes). The binaries differ byte-for-byte; the release page link itself resolves to the published v0.1.1 asset built from the same source tag as the pushed code.
-- **How checked:** `TwoEars.App` and `TwoEars.G1` project builds succeeded; the self-contained app publish succeeded. `dotnet build TwoEars.sln` and `dotnet test TwoEars.sln` exited 1 without useful diagnostics; the solution contains no test project. GitHub API reports workflow run [50304392455](https://github.com/tanishq231/TwoEars/actions/runs/50304392455) completed successfully for tag `v0.1.1` at commit `86e4924`; release asset is [TwoEars-win-x64.exe](https://github.com/tanishq231/TwoEars/releases/download/v0.1.1/TwoEars-win-x64.exe). The live page returned HTTP 200 and its 15,435 bytes match `site/index.html` SHA-256 `afc4c3b62f05a4373aea9e545197dd48343ccb8435686f8f52bdd7bdd4bd02ce`. Its latest-download URL returned HTTP 200 and the v0.1.1 asset above. Netlify deploy `6b2534518a4b5aeb2e7cc383` reports ready.
-- **Problems/fixes:** Publish logged NU1900 because NuGet vulnerability metadata could not be reached. The local and GitHub executables are not byte-identical (local SDK 11.0.101; release workflow uses .NET 10.0.x); no cause for their binary difference was established. The Netlify page is not the application itself; its latest link was checked against the new release. No hardware behavior was independently retested.
-- **Commit link:** [86e4924](https://github.com/tanishq231/TwoEars/commit/86e4924accbe4d9092bdc1cfcc3af1a4d4f89954) (release source); README/evidence follow-up commit to be recorded after push.
+- **Task:** Ensure GitHub validates the solution and tests before future releases.
+- **Prompt excerpt:** “Someone cloning your repo would hit that straight away.”; “There are no automated tests.”
+- **Model:** GPT-6 (`gpt-6-luna`). **Reasoning level:** medium.
+- **Why chosen:** Fail CI/release automation when the solution or its tests fail.
+- **Result:** Added a Windows/.NET 10 validation workflow for `main` and pull requests, and added restore/build/test steps before release publishing. Hosted validation run [50311753876](https://github.com/tanishq231/TwoEars/actions/runs/50311753876) succeeded.
+- **How checked:** GitHub Actions run completed successfully for commit `fcc87fb`.
+- **Problems/fixes:** No Pages workflow file exists to remove; the failed Pages run is a historical record only.
+- **Commit link:** [fcc87fb](https://github.com/tanishq231/TwoEars/commit/fcc87fbfa4e837ebcfea65708e37fd88ec70c5e1).
