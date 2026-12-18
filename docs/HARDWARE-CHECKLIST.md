@@ -9,7 +9,7 @@ Close any older TwoEars window first, then double-click the EXE. It does not nee
 ## Before starting
 
 - Connect and enable two different Windows audio outputs. Pair Bluetooth devices in Windows Settings first.
-- After **Refresh devices**, check the available-output badge against the number of active outputs shown by Windows. If more than 10 are found, TwoEars should show the 10-device cap; the app supports one source plus up to nine copies.
+- After **Refresh devices**, check that the source and second-device lists contain active outputs and that the selected devices are different.
 - Note which output is the current Windows default.
 - In TwoEars, choose a first device and a different second device.
 
@@ -25,13 +25,11 @@ Close any older TwoEars window first, then double-click the EXE. It does not nee
 
 While audio is playing, move the second-device slider to 0, about 50, and 100. Confirm the copied audio changes on the second device and that the source device's volume is not changed by the slider.
 
-## Check multiple copies (up to 10 total)
+## Check source and copy volume
 
-1. Set **Total devices** to 3 and choose two distinct copy outputs. Confirm both copies play alongside the source.
-2. Change one copy's slider to 0 and confirm the other copy and source remain audible. Restore it, then test the other slider.
-3. Increase the total count to the number of available devices (never above 10). Confirm no device appears as both source and copy, or as two copies.
-4. Try selecting more total devices than Windows currently has active. Start should remain unavailable until every copy has a distinct active device.
-5. Play continuously for several minutes. If playback stops, record the exact TwoEars status message and which outputs were selected.
+1. While playing audio, move the source volume slider and confirm it changes the source output's Windows volume.
+2. Move the second-device volume slider and confirm it changes only the copied stream, not Windows system volume.
+3. Play continuously for several minutes. If playback stops, record the exact TwoEars status message and which two outputs were selected.
 
 ## Check Windows output restoration
 
@@ -45,4 +43,4 @@ Stop playback, disconnect and reconnect the second device, then use **Refresh de
 
 ## Report back
 
-Send the First and Second device names, whether each test passed, whether Windows restored its prior output, and any delay or error message. Do not report “zero delay” unless you measured it.
+Send the First and Second device names, whether each test passed, whether Windows restored its prior output, and any delay or error message. Test default-output switching on this laptop and another laptop. Do not report “zero delay” unless you measured it.

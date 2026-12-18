@@ -1,6 +1,6 @@
 # TwoEars
 
-TwoEars is a Windows app that captures audio from one output device and plays copies through up to nine additional outputs (10 devices total). Each copy has its own volume control. Audio processing is local and is not saved.
+TwoEars is a Windows app that captures audio from one output device and plays it through one separate copy device. Each device has its own volume control. Audio processing is local and is not saved.
 
 ## Folder map
 
@@ -28,12 +28,15 @@ For manual drag-and-drop deployment, upload the contents of `site/` (currently j
 
 ## Current status
 
-- G1 console prototype: the user reported that it works on their hardware.
-- WinForms app: supports selecting 2–10 total devices and independent copy volume controls; routing, output restoration, multi-device playback, and latency still need the user's hardware check.
-- Windows default output switching uses an undocumented Windows COM interface. Verify it on the target Windows system before relying on it.
+- G1 console prototype: the prior user report is not a verification of the current WinForms build; the current app still needs the user's hardware check.
+- WinForms app: supports one source and one copy device. Routing, output restoration, volume controls, and latency still need the user's hardware check.
+- Windows default output switching relies on an undocumented Windows interface. The user must test it on this laptop and another laptop before relying on it.
+- The specified 0–500 ms delay slider for the second device does not currently exist. It has not been added pending user confirmation.
 - The `v0.1.0` GitHub Release contains a self-contained `win-x64` executable.
 - Netlify files are prepared locally but the site is not published until the app's hardware check is complete.
 - Use [the hardware check](docs/HARDWARE-CHECKLIST.md) before treating current app behavior as verified.
+
+Future work: Experiments with more than two devices showed reliability and sync problems and were not included.
 
 ## Download for regular users
 
@@ -47,7 +50,7 @@ The one-page user guide is in [`site/index.html`](site/index.html) and is config
 
 - Windows 10 or 11 x64
 - .NET 10 SDK
-- Two to ten active and distinct audio output devices
+- Two active and distinct audio output devices
 
 ## Run the app from source
 
@@ -57,7 +60,7 @@ From the repository root:
 dotnet run --project .\TwoEars.App\TwoEars.App.csproj
 ```
 
-Choose the first/source output, set the total device count (2–10), select a different output for each copy, then select **Start**. Windows audio is temporarily routed to the selected first output while TwoEars runs. Stop playback to restore the previous Windows output. Each copy's slider controls its own copied stream.
+Choose the first/source output, select a different second output, then select **Start**. TwoEars attempts to route Windows audio to the selected first output and restore the previous output on Stop. The source volume slider changes that output's Windows volume; the second-device slider changes only the copied stream. Test routing and restoration on both laptops before relying on them.
 
 ## Run the G1 console prototype
 

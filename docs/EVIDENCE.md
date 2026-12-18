@@ -8,12 +8,14 @@ This file records only work and checks that have actually happened. The feature 
 |---|---|---|---|---|
 | Understand | GPT-6 | Unknown / not exposed | Complete | None |
 | Plan | GPT-6 | Unknown / not exposed | Complete | None |
-| Build | GPT-6 | Unknown / not exposed | Complete (10-device selection and independent copy volume implemented; compilation passed) | None |
-| Test | GPT-6 | Unknown / not exposed | In progress (latest crash-handling and layout changes await user's hardware/UI check) | None |
-| Review | GPT-6 | Unknown / not exposed | Complete (source reviewed; hardware behavior not verified) | None |
-| Document | GPT-6 | Unknown / not exposed | Complete (app instructions, hardware checklist, and local website updated; deployment pending) | None |
+| Build | GPT-6 | unknown / not exposed | Complete (two-device reduction built; runtime behavior awaits user's hardware check) | 6badfd2 (local; not pushed) |
+| Test | GPT-6 | unknown / not exposed | Build passed; no test project exists; hardware check pending | 6badfd2 (local; not pushed) |
+| Review | GPT-6 | unknown / not exposed | Complete (two-device scope reviewed; hardware behavior not verified) | 6badfd2 (local; not pushed) |
+| Document | GPT-6 | unknown / not exposed | Complete (two-device instructions updated; site deployment pending) | 6badfd2 (local; not pushed) |
 | Ship | GPT-6 | Unknown / not exposed | In progress (v0.1.0 EXE release live; Netlify site held for hardware test) | [v0.1.0](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0) |
 | Automate | GPT-6 | Unknown / not exposed | In progress (release workflow succeeded; Netlify setup pending) | None |
+
+Earlier multi-output experiments are preserved on branch `multi-device-experiment`. The current `main` scope is exactly two devices. Historical entries below describe work done before this reduction and are not current product claims.
 
 ## Understand
 
@@ -41,16 +43,40 @@ This file records only work and checks that have actually happened. The feature 
 
 ## Build
 
-### Multi-device UI usability pass
+### Restore the two-device scope and align the UI with v0.1.0
 
-- **Task:** Make the multi-output selection screen clearer and fit all selected output controls without making the user scroll.
+- **Task:** Preserve the current experimental work on `multi-device-experiment`, return to `main`, reduce the app to one source and one copy device, restore the v0.1.0 side-by-side card layout, and update current product claims and evidence.
+- **Exact prompt:** “CONTEXT — TwoEars is a Windows desktop app (C#, .NET 10, WinForms, NAudio). It plays one laptop's sound on two audio devices: a source and a copy, each with its own volume. The original scope is in TwoEars-Feature-Specification.md. Read it fully, plus AGENTS.md and docs/EVIDENCE.md, before changing anything.
+
+WHAT WENT WRONG — The project drifted from the specification. It now supports 2 to 10 devices, which the spec lists as out of scope (section 2.2). In my testing, more than two devices caused broadcast problems and repeated audio crashes. I want to return to the original two-device scope and make it reliable.
+
+STEP 1: PRESERVE THE CURRENT WORK — Check git status. If there are uncommitted changes, commit them with a clear message. Create a branch named multi-device-experiment from the current state and leave it untouched afterwards. Return to main. Do not use force pushes, hard resets or deletions of history.
+
+STEP 2: REDUCE TO TWO DEVICES ON MAIN — Exactly two devices: one source and one copy. Remove the total-device selector (2 to 10), the extra copy controls and the multi-copy layout. Keep: device listing and refresh, the source device shown, a second-device picker, Start and Stop, volume control for each device, clear error messages, safe disconnect handling, and resource cleanup on Stop and exit. The copy device must never be the source device. Keep the existing fixes for audio failure containment, text overlap and layout. Do not redesign the UI beyond what the reduction needs. Keep the existing default-output switching, but tell me clearly that it relies on an undocumented Windows interface, and that I must test it on my laptop and another one. Tell me whether a delay slider for the second device (0 to 500 ms) already exists. Do NOT add one until I confirm.
+
+STEP 3: CLEAN UP THE CLAIMS — Update the README, site/index.html, AGENTS.md and any UI text so they all say two devices only. Remove every claim about 3 to 10 devices. Add a "Future work" line: "Experiments with more than two devices showed reliability and sync problems and were not included." Do not claim any hardware behaviour works. I will confirm it.
+
+STEP 4: RECORD THE EVIDENCE — Add an entry in docs/EVIDENCE.md for this reduction: the task, the prompt, the result, how it was checked, problems and fixes, and the commit link. Do not invent results, tests, models or links. Ask me for the model and reasoning level instead of writing "Unknown".
+
+RULES — Build and run the tests. Report what passed and failed. Do not add new features. List the changed files, and give a short commit message for each logical change. Stop when finished. Do not start the next task.” Follow-up prompt: “fix the UI it is very inconsistent and some sentences are cut and stop button is also cut make it look more aesthetic and good to look at”; “you can check various other apps and make changes. It should be pleasing to look at easy to understand.”; “you can make ui look like v0.1.0”.
+- **Model:** GPT-6.
+- **Reasoning level:** unknown / not exposed (user-provided label).
+- **Why chosen:** The user explicitly requested this scope correction and directed the established v0.1.0 release UI as the visual reference.
+- **Result:** The current app UI and relay now target exactly one source and one distinct copy. The source volume control changes the source endpoint's Windows volume; the copy slider changes only its playback stream. Restored the v0.1.0 side-by-side card layout and larger window, shortened visible instructions, added ellipsis tooltips, and equalized Start/Stop button widths. The 0–500 ms delay slider does not exist and was not added. Updated docs and site for the two-device scope, added the requested Future work line, and retained the warning that default switching uses an undocumented Windows interface and needs testing on two laptops. No hardware behavior is asserted.
+- **How checked:** Read the full specification, repository `AGENTS.md`, and evidence pack. Verified branch state and preservation commit. `dotnet build TwoEars.sln --no-restore -m:1 -nodeReuse:false -v:minimal -p:OutputPath=D:\TwoEars\artifacts\verify-solution\` succeeded with 0 warnings and 0 errors. `dotnet test TwoEars.sln --no-restore --no-build -m:1 -nodeReuse:false -v:normal` exited successfully, but the solution contains no test project, so no tests were discovered or executed. `git diff --check` passed.
+- **Problems and fixes:** The original in-place solution build could not overwrite a running `TwoEars.App.exe`; the user process was left untouched and the successful build used a separate output path. A first follow-up build found a missing destination-state field during UI editing; it was added and the solution then built cleanly. The runtime UI has not been visually or hardware tested in this turn.
+- **Commit link:** 6badfd2 (local; not pushed).
+
+### Historical multi-output UI work (superseded on main)
+
+- **Task:** Before the scope reduction, make the then multi-output selection screen clearer and fit all output controls without scrolling.
 - **Exact prompt:** “Make this UI cool and easy to use right now it is confusing and we have to scroll down to see the devices . Use the jira asthetic and easy to use ui ux”.
 - **Model:** GPT-6.
 - **Reasoning level:** Unknown / not exposed.
-- **Why chosen:** The user reported that the 10-device form required scrolling and did not make device selection clear.
-- **Result:** Replaced the tall, single-column copy list with a compact responsive grid, made the source selector a short dedicated row, numbered copies and source roles, and grouped the total-device selector with the copy section. Enlarged the default window to provide room for all nine copy controls.
+- **Why chosen:** The user reported that the experimental form required scrolling and did not make device selection clear.
+- **Result:** At that time, replaced the tall single-column list with a responsive grid, numbered the source/copy roles, and grouped the total-device selector with the copy section. This layout was removed from `main` by the two-device reduction above.
 - **How checked:** Source-reviewed the layout dimensions and responsive tile sizing. `dotnet publish .\TwoEars.App\TwoEars.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true --output .\artifacts\publish` completed; `git diff --check` passed. The app has not been run or checked on the user's screen/hardware.
-- **Problems and fixes:** The previous right-side single column was too narrow and tall for many outputs. The copy list now wraps across up to three columns and has scrolling disabled.
+- **Problems and fixes:** The experimental right-side list was too narrow and tall. It was replaced in the current `main` form by the v0.1.0 two-card layout.
 - **Commit link:** None.
 
 ### Header text clipping fix
@@ -72,7 +98,7 @@ This file records only work and checks that have actually happened. The feature 
 - **Model:** GPT-6.
 - **Reasoning level:** Unknown / not exposed.
 - **Why chosen:** The user asked for the device-selection interface to feel easier to scan and less confusing.
-- **Result:** Replaced clipped/technical section copy with shorter sentence-case labels, clarified the source and copy roles, added a visible “Volume” label to each copy slider, and simplified the Start/Stop and footer instructions. The 2–10 device responsive grid remains in place.
+- **Result:** At that time, replaced clipped/technical copy with shorter labels and simplified Start/Stop and footer instructions. The old responsive grid was later removed from `main` in the two-device reduction.
 - **How checked:** `dotnet publish .\TwoEars.App\TwoEars.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true --output .\artifacts\publish` completed. `git diff --check` was run. No screenshot review or hardware test was performed.
 - **Problems and fixes:** The earlier interface relied on small uppercase labels and unlabeled sliders; added clearer words and a stronger hierarchy.
 - **Commit link:** None.
@@ -89,16 +115,16 @@ This file records only work and checks that have actually happened. The feature 
 - **Problems and fixes:** The previous 20 ms request was aggressive for multiple active render streams, and the fixed-position header/short copy cards caused visual collisions. The actual hardware interruption cause remains unconfirmed; the new status path should expose an error if the capture or an output stops.
 - **Commit link:** None.
 
-### Output count and small-screen layout
+### Historical output-count and small-screen layout
 
-- **Task:** Show the user how many active outputs Windows found, identify when the discovered count exceeds TwoEars' 10-device cap, and keep controls and instructions inside the visible window.
+- **Task:** At that time, show an active-output count and keep the experimental controls inside the visible window.
 - **Exact prompt:** “give no of devices to user they can connect and when devices limit exceeds give a error or tag”; “stop audio box is cut and also Play laptop .... is cut so resolve that issue”.
 - **Model:** GPT-6.
 - **Reasoning level:** Unknown / not exposed.
-- **Why chosen:** The user needs to see the available-output count and the cap, and the screenshot shows the window height cuts off the bottom controls and helper text.
-- **Result:** Added an active-output count badge that changes to a warning when more than 10 are found, and a status message naming the 10-total limit. Reduced the default window height and made copy-card heights adapt to the available space, preserving the selected outputs grid.
+- **Why chosen:** The user wanted an output count, and the screenshot showed the window cutting off bottom controls and helper text.
+- **Result:** Added an output-count badge and a corresponding experimental limit message. Reduced the default window height and made copy-card heights adapt. These controls were removed from `main` by the two-device reduction.
 - **How checked:** The Release self-contained `win-x64` publish completed successfully; `git diff --check` passed. The UI has not been visually reviewed on the user's display and has not been hardware-tested.
-- **Problems and fixes:** Fixed-size window/card sizing caused content to extend below the visible screen. Replaced fixed copy-card height with a computed height based on current window size and copy count.
+- **Problems and fixes:** Fixed-size sizing caused content to extend below the visible screen; the responsive copy layout was later superseded by the v0.1.0 side-by-side cards.
 - **Commit link:** None.
 
 ### Keep copy volume sliders active during playback
@@ -113,16 +139,16 @@ This file records only work and checks that have actually happened. The feature 
 - **Problems and fixes:** `UpdateDeviceStatus()` disabled sliders while `_busy` was true, but the subsequent `SetBusy(false)` only refreshed buttons and did not re-enable them. `UpdateButtons()` now sets each slider from the current busy state.
 - **Commit link:** None.
 
-### Up to 10 devices with separate copy volumes
+### Historical multi-device experiment (superseded on main)
 
-- **Task:** Let the user select a total of 2–10 audio devices (one source and up to nine copies), with an independent volume slider for every copy; update the website copy to match.
+- **Task:** At that time, allow a configurable device count and independent volume controls, and update the website copy. This experiment has since been removed from `main`.
 - **Exact prompt:** “I want user decide the number of devices can you do that”; “we will restrict it to 10”; clarification: “10 total (1 source + up to 9 copies)”; “also make changes in website”.
 - **Model:** GPT-6.
 - **Reasoning level:** Unknown / not exposed.
-- **Why chosen:** The user explicitly requested configurable device count capped at 10 total and per-copy volume controls.
-- **Result:** Added a 2–10 total-device selector, up to nine distinct destination rows, independent per-destination volume sliders, and relay fan-out to separate playback buffers. Updated the visitor page, README, hardware checklist, and project rules. Created an updated local self-contained test executable at `artifacts/publish/TwoEars-win-x64.exe`. The feature has not been verified on physical devices.
+- **Why chosen:** The user at the time requested configurable device count and per-copy volume controls.
+- **Result:** An earlier commit added a total-device selector, multiple distinct destination rows, per-destination volume sliders, and relay fan-out. Those controls and that fan-out were removed from `main` by this reduction. The feature was not verified on physical devices.
 - **How checked:** Initial solution build succeeded with 0 warnings and 0 errors before a follow-up edit. The final Release `dotnet publish` completed successfully; no audio playback or hardware test was run. `git diff --check` passed.
-- **Problems and fixes:** The relay interface needed to accept a list of destination IDs and per-device volume updates. It now validates distinct source/copy IDs and supports a maximum of nine copies. A follow-up Debug build was blocked because an older running app locked its output DLL; Release publish succeeded to a separate output. NuGet vulnerability metadata could not be fetched (`NU1900`) in this environment. No hosted page or release was updated.
+- **Problems and fixes:** The relay interface had been expanded to accept multiple destination IDs and per-device volume updates; that API was reduced to one destination on `main`. The historic release build used a separate output after a locked DLL blocked Debug output. No hosted page or release was updated for this reduction.
 - **Commit link:** None.
 
 - **Task:** Create `AGENTS.md`, `docs/EVIDENCE.md`, and the G1 console program.
@@ -281,6 +307,18 @@ This file records only work and checks that have actually happened. The feature 
 
 ## Test
 
+### Two-device reduction build and test attempt
+
+- **Task:** Build the complete solution and run its tests after reducing the product to two devices and restoring the v0.1.0 UI layout.
+- **Exact prompt:** “Build and run the tests. Report what passed and failed.”; later: “fix the UI it is very inconsistent and some sentences are cut and stop button is also cut make it look more aesthetic and good to look at”; “you can make ui look like v0.1.0”.
+- **Model:** GPT-6.
+- **Reasoning level:** unknown / not exposed (user-provided label).
+- **Why chosen:** The user explicitly required a build and test run as part of this correction.
+- **Result:** Solution build passed with 0 warnings and 0 errors. `dotnet test` exited successfully but ran no tests because `TwoEars.sln` contains no test project. No hardware behavior was tested or asserted.
+- **How checked:** Built all solution projects to `artifacts/verify-solution-final/` to avoid overwriting the currently open app. Invoked `dotnet test TwoEars.sln --no-restore --no-build -m:1 -nodeReuse:false -v:normal`; its output contains only solution configuration validation, with no test discovery or execution. `git diff --check` passed.
+- **Problems and fixes:** In-place build was blocked by the running app executable. Left it running and redirected the successful build to a separate output path. No test project is present to provide automated assertions.
+- **Commit link:** 6badfd2 (local; not pushed).
+
 - **Task:** Record G1 user confirmation and await the user's G2 hardware check.
 - **Exact prompt:** “ok this is working now lets move to application ui”
 - **Model:** GPT-6.
@@ -305,14 +343,24 @@ This file records only work and checks that have actually happened. The feature 
 
 ## Review
 
-- **Task:** Review multi-output selection, duplicate protection, and per-copy volume handling.
+- **Task:** Review the two-device boundary, source/copy volume behavior, documentation claims, and v0.1.0 UI alignment.
+- **Exact prompt:** “Exactly two devices: one source and one copy”; “The copy device must never be the source device”; “Keep the existing fixes for audio failure containment, text overlap and layout”; “you can make ui look like v0.1.0”.
+- **Model:** GPT-6.
+- **Reasoning level:** unknown / not exposed (user-provided label).
+- **Why chosen:** Scope reduction must remove fan-out and selection controls without losing duplicate protection, volume separation, error containment, or the requested visual reference.
+- **Result:** UI and relay accept one source and one destination; duplicate IDs are rejected. Source volume changes the source endpoint's Windows volume; copy volume changes the copy playback stream. Current README, site, AGENTS, checklist, and UI explain the two-device scope and default-switching test requirement. Delay slider is absent. Hardware behavior remains unverified.
+- **How checked:** Source-reviewed the main form, relay, device catalog, and current documentation; solution build passed. No physical-device review occurred.
+- **Problems and fixes:** The prior multi-output list API was reduced to one destination; source and destination IDs are still compared case-insensitively. Long status strings now use ellipsis and tooltips; the UI returns to the v0.1.0 side-by-side cards and larger default window.
+- **Commit link:** 6badfd2 (local; not pushed).
+
+- **Task:** Historical review of the experimental multi-output selection, duplicate protection, and per-copy volume handling; superseded on `main` by the two-device review above.
 - **Exact prompt:** “I want user decide the number of devices can you do that”; “we will restrict it to 10”; “10 total (1 source + up to 9 copies)”.
 - **Model:** GPT-6.
 - **Reasoning level:** Unknown / not exposed.
-- **Why chosen:** Selecting up to 10 endpoints requires every selected output to remain distinct and each copy volume control to affect only its matching output.
-- **Result:** Source and copy IDs are checked for uniqueness; the UI filters already selected endpoints from later rows and disables Start unless all requested rows are populated. Each row applies volume by device ID. Hardware playback is still unverified.
+- **Why chosen:** The experiment required each selected endpoint to remain distinct and each copy volume control to affect its matching output.
+- **Result:** The earlier implementation filtered selected endpoints and applied volume by device ID. It has since been reduced to one destination on `main`. Hardware behavior was not asserted.
 - **How checked:** Source review plus a successful solution build; no test suite or physical audio check was run.
-- **Problems and fixes:** Device-count selection can exceed the number of currently active outputs, but Start remains disabled until enough distinct endpoints are selected. The hardware checklist now covers multi-copy volume isolation.
+- **Problems and fixes:** At that time, Start remained disabled until every requested endpoint was selected. That device-count selection and its checklist section were removed from `main`.
 - **Commit link:** None.
 
 - **Task:** Review G1 and G2 source for device separation, bounded buffering, UI gating, and cleanup.
@@ -327,14 +375,24 @@ This file records only work and checks that have actually happened. The feature 
 
 ## Document
 
-- **Task:** Document the 2–10 total-device configuration and update website instructions.
+- **Task:** Remove current multi-output product claims and document the confirmed two-device scope, delay-slider status, undocumented Windows interface limitation, and future-work note.
+- **Exact prompt:** “Update the README, site/index.html, AGENTS.md and any UI text so they all say two devices only. Remove every claim about 3 to 10 devices.”; “Add a ‘Future work’ line: ‘Experiments with more than two devices showed reliability and sync problems and were not included.’”
+- **Model:** GPT-6.
+- **Reasoning level:** unknown / not exposed (user-provided label).
+- **Why chosen:** User-facing and developer-facing descriptions must match the reduced implementation and avoid unverified hardware claims.
+- **Result:** Updated `README.md`, `site/index.html`, `AGENTS.md`, `docs/HARDWARE-CHECKLIST.md`, and app text. Added the requested Future work sentence. README and UI state that the delay slider is not implemented and that the default-output switch uses an undocumented Windows interface requiring tests on two laptops. The website remains unpublished.
+- **How checked:** Searched repository claims, reviewed the modified page and text, and ran `git diff --check`.
+- **Problems and fixes:** The evidence pack also records earlier development, so its previous multi-output entries are identified as historical and superseded by this reduction rather than as current product claims.
+- **Commit link:** 6badfd2 (local; not pushed).
+
+- **Task:** Historical documentation of the experimental device-count configuration; superseded by the two-device documentation above.
 - **Exact prompt:** “I want user decide the number of devices can you do that”; “we will restrict it to 10”; “10 total (1 source + up to 9 copies)”; “also make changes in website”.
 - **Model:** GPT-6.
 - **Reasoning level:** Unknown / not exposed.
-- **Why chosen:** Local instructions and public-facing download copy must describe the same supported device-count flow before the user tests the app.
-- **Result:** Updated `AGENTS.md`, `README.md`, `docs/HARDWARE-CHECKLIST.md`, and `site/index.html`. The site remains local and has not been deployed.
-- **How checked:** Reviewed changed wording for 2–10 total outputs and the distinction between one source and up to nine copies.
-- **Problems and fixes:** Existing docs referred to exactly two devices; updated them to match the new requested cap and independent copy controls.
+- **Why chosen:** At that time, local and visitor-facing instructions were updated to match the experiment.
+- **Result:** Earlier commits updated `AGENTS.md`, `README.md`, `docs/HARDWARE-CHECKLIST.md`, and `site/index.html`. The current `main` documentation now describes exactly two devices; the site remains local and unpublished.
+- **How checked:** Reviewed current product wording and the requested Future work note.
+- **Problems and fixes:** Experimental device-count wording was replaced in current documentation as part of this reduction.
 - **Commit link:** None.
 
 - **Task:** Create and update project instructions and the evidence pack with the user's gate confirmation and G2 build record.
