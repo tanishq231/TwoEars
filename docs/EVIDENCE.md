@@ -11,8 +11,8 @@ This file records only work and checks that have actually happened. The feature 
 | Build | GPT-6 | unknown / not exposed | Complete (two-device reduction and pre-latency 40 ms buffering built) | ebc05b2 (local; not pushed) |
 | Test | GPT-6 | unknown / not exposed | Build passed; no automated test project; user confirmed audio works on one wired-source/Bluetooth-copy pair | ebc05b2 (local; not pushed) |
 | Review | GPT-6 | unknown / not exposed | Complete (two-device scope reviewed; user confirmed audio on one device pair; other hardware/setup checks remain unreported) | 6badfd2 (local; not pushed) |
-| Document | GPT-6 | unknown / not exposed | Complete (two-device instructions updated; site redesign pending) | 6badfd2 (local; not pushed) |
-| Ship | GPT-6 | Unknown / not exposed | In progress (v0.1.0 EXE release live; user confirmed one hardware pair; Netlify deployment pending) | [v0.1.0](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0) |
+| Document | GPT-6 | unknown / not exposed | Complete (two-device instructions and responsive landing page refreshed; Netlify deployment pending connection) | 9f121fa (local; not pushed) |
+| Ship | GPT-6 | unknown / not exposed | In progress (user confirmed one hardware pair; Netlify deployment requested but connection unavailable) | [v0.1.0](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0) |
 | Automate | GPT-6 | Unknown / not exposed | In progress (release workflow succeeded; Netlify setup pending) | None |
 
 Earlier multi-output experiments are preserved on branch `multi-device-experiment`. The current `main` scope is exactly two devices. Historical entries below describe work done before this reduction and are not current product claims.
@@ -470,6 +470,18 @@ RULES — Build and run the tests. Report what passed and failed. Do not add new
 - **Commit link:** None.
 
 ## Document
+
+### Responsive download page refresh for Netlify
+
+- **Task:** Refresh the visitor page, fix the clipped layout, and prepare the static site for the user's planned Netlify deployment.
+- **Exact prompt:** “change the website look and we will deploy our app to netlify”.
+- **Model:** GPT-6.
+- **Reasoning level:** unknown / not exposed (user-provided label).
+- **Why chosen:** The user requested a new site look and selected Netlify for hosting. The page should show the two-device product scope and avoid broad hardware compatibility or synchronization claims.
+- **Result:** Refined the hero into responsive `minmax` columns with an earlier single-column breakpoint, adjusted the route card and separated its waveform label from the waveform, replaced hardware-type compatibility claims with product-feature chips, and added a clear note that the copied audio may arrive later and synchronization or zero delay is not guaranteed. `netlify.toml` still publishes `site/`. No deployment occurred.
+- **How checked:** Reviewed page content, download/release links, responsive breakpoints, feature wording, and Netlify publish directory; `git diff --check` passed. The local-file browser preview was blocked, so no visual browser verification or live-site check was completed.
+- **Problems and fixes:** Netlify CLI is absent, and this environment has no Netlify login config or linked project. Plugin directory lists Netlify as available but not installed. Deployment cannot proceed until a Netlify connection is available.
+- **Commit link:** 9f121fa (local; not pushed).
 
 - **Task:** Remove current multi-output product claims and document the confirmed two-device scope, delay-slider status, undocumented Windows interface limitation, and future-work note.
 - **Exact prompt:** “Update the README, site/index.html, AGENTS.md and any UI text so they all say two devices only. Remove every claim about 3 to 10 devices.”; “Add a ‘Future work’ line: ‘Experiments with more than two devices showed reliability and sync problems and were not included.’”
