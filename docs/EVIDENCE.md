@@ -9,11 +9,11 @@ This concise record covers the current two-device build, user-reported hardware 
 | Understand | GPT-6 | unknown / not exposed | Complete | 6badfd2 (local) |
 | Plan | GPT-6 | unknown / not exposed | Complete | d5e937c, 6badfd2 (local) |
 | Build | GPT-6 | unknown / not exposed | Complete: two-device app; 40 ms capture/playback requests and two-second bounded queue | ebc05b2 (local) |
-| Test | GPT-6 | unknown / not exposed | User reports hardware testing complete and working; solution build passed; no automated test project exists | 14be7b3 (local) |
+| Test | GPT-6 | unknown / not exposed | User reports hardware testing complete and working; app/G1 builds and app publish passed; no automated test project exists | 14be7b3 (local) |
 | Review | GPT-6 | unknown / not exposed | Complete for the two-device scope; hardware result is user-reported | 6badfd2 (local) |
 | Document | GPT-6 | unknown / not exposed | Two-device documentation and responsive Netlify page updated | 9f121fa (local) |
-| Ship | GPT-6 | unknown / not exposed | GitHub v0.1.0 release exists; Netlify production deploy is ready | 649771b (release); https://twoears.netlify.app |
-| Automate | GPT-6 | unknown / not exposed | GitHub release workflow succeeded; GitHub Pages job failed; Netlify reports production deploy ready | 649771b (release); https://twoears.netlify.app |
+| Ship | GPT-6 | unknown / not exposed | Updated release and Netlify deployment in progress | 649771b (release); https://twoears.netlify.app |
+| Automate | GPT-6 | unknown / not exposed | Release workflow configured; release and Netlify deploy verification pending | 649771b (release); https://twoears.netlify.app |
 
 Local commits are not necessarily pushed. The experimental multi-device work is preserved on `multi-device-experiment`; current `main` supports exactly one source and one copy.
 
@@ -74,11 +74,11 @@ Local commits are not necessarily pushed. The experimental multi-device work is 
 
 ## Document
 
-- **Task:** Update two-device messaging, streamline this evidence pack, and refresh the Netlify download page.
-- **Exact prompt:** “Update the README, site/index.html, AGENTS.md and any UI text so they all say two devices only.”; “change the website look and we will deploy our app to netlify”; “only include what is necessary in evidence pack”.
+- **Task:** Update two-device messaging, streamline this evidence pack, and refresh the Netlify download page; remove the obsolete hardware checklist.
+- **Exact prompt:** “Update the README, site/index.html, AGENTS.md and any UI text so they all say two devices only.”; “change the website look and we will deploy our app to netlify”; “only include what is necessary in evidence pack”; “remove the hardware-checklist”.
 - **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
 - **Why chosen:** Current code, visitor instructions, and project evidence must match the reduced scope and confirmed status.
-- **Result:** Updated `README.md`, `AGENTS.md`, and `site/index.html`; the page has responsive layout, no hardware-type compatibility list, and a clear copy-delay/synchronization caveat. The requested Future work sentence is present. `netlify.toml` publishes `site/`.
+- **Result:** Updated `README.md`, `AGENTS.md`, and `site/index.html`; removed `docs/HARDWARE-CHECKLIST.md`. The page has responsive layout, no hardware-type compatibility list, and a clear copy-delay/synchronization caveat. The requested Future work sentence is present. `netlify.toml` publishes `site/`.
 - **How checked:** Reviewed links, copy, responsive breakpoints, and publish directory; `git diff --check` passed. A local browser preview was unavailable; live verification follows deployment.
 - **Problems/fixes:** Removed duplicated historical task logs while keeping one concise record for each lifecycle stage.
 - **Commit link:** 14be7b3, 9f121fa, b847da2 (local).
@@ -104,3 +104,14 @@ Local commits are not necessarily pushed. The experimental multi-device work is 
 - **How checked:** GitHub Actions release run succeeded; GitHub Pages run failed as recorded above. Netlify deploy `6b25316e2c0beb2411f07caa` reports `ready` with `index.html`; web fetch did not retrieve the page.
 - **Problems/fixes:** Netlify Git/CLI connection is not linked to the repository; use a one-off deploy containing only the public site files.
 - **Commit link:** 649771b (release); current site commit recorded under Document.
+
+## Updated release and site
+
+- **Task:** Publish updated repository code, release the updated app, refresh the Netlify deployment, and remove the hardware checklist.
+- **Exact prompt:** “now do the github changes. Release the updated app, make changes in deployment and add updated code”; “remove the hardware-checklist and also check the release that we are going to upload is same as that to current netlify deployed app”.
+- **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
+- **Why chosen:** The user requested publishing the prepared two-device build and checking the website's download target against the updated app.
+- **Result:** The Netlify site is a static download page, not the application binary. Its buttons target GitHub's latest `TwoEars-win-x64.exe`; the locally published win-x64 artifact has SHA-256 `6d2ef11c1ddea212c0beac8f0bd0c0830dadefe60e31e31c209e0b6e443fc637` and size 51,921,251 bytes. An updated release and redeployment are being prepared; no deployment or public release result is claimed yet.
+- **How checked:** App and G1 project builds succeeded; the app publish succeeded. Solution-level build and `dotnet test` exited 1 without a diagnostic; the solution contains no test project. Publish logged NU1900 because NuGet vulnerability metadata was unreachable. The release workflow/package still requires remote verification.
+- **Problems/fixes:** Disabled CLI telemetry and MSBuild servers after the sandbox blocked registry access and MSBuild server startup. No hardware behavior was independently retested.
+- **Commit link:** To be recorded after committing this task.

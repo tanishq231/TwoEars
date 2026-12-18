@@ -27,7 +27,7 @@ Future work: Experiments with more than two devices showed reliability and sync 
 - When Start is pressed, temporarily make the selected first device the Windows default output so system audio reaches the loopback source. Restore the prior Windows defaults on Stop/exit, but preserve a different default the user selected manually while playback was running.
 - Default-output switching relies on an undocumented Windows interface. The user must test it on their laptop and another laptop.
 - Verify on physical hardware whether changing source volume also changes the captured copy. Protected video and some audio modes may not be captured; test and record actual results.
-- The user reported G1 passed on hardware on 2026-12-16; do not infer that the current WinForms app works on hardware. The user requested separate source and second-device volume controls. A 0–500 ms delay slider is specified, but does not currently exist; do not add it until the user confirms.
+- The user reported G1 passed on hardware on 2026-12-16 and later reported that current TwoEars testing is complete and working. Attribute hardware results to the user's report; do not invent device models or test details. The user requested separate source and second-device volume controls. A 0–500 ms delay slider is specified, but does not currently exist; do not add it until the user confirms.
 
 ## Planned technical direction
 
@@ -47,7 +47,7 @@ Do not start a later gate until the user tests and confirms the current gate. Th
 
 ## Delivery and evidence
 
-The eventual delivery plan is a public GitHub repository with commit history, `AGENTS.md`, and `README.md`; a GitHub Release with a self-contained `win-x64` `TwoEars-win-x64.exe`; a Netlify site published from `/site`; and a Codex Evidence Pack. The user chose Netlify instead of GitHub Pages. Keep the visitor page separate from `docs/EVIDENCE.md` so the Evidence Pack is not part of the site deployment. The user has completed the reported audio hardware check and said the site will be deployed to Netlify. Do not claim deployment until verified. Do not invent repository, release, page, or commit links. Record only links that exist.
+The eventual delivery plan is a public GitHub repository with commit history, `AGENTS.md`, and `README.md`; a GitHub Release with a self-contained `win-x64` `TwoEars-win-x64.exe`; a Netlify site published from `/site`; and a Codex Evidence Pack. The user chose Netlify instead of GitHub Pages. Keep the visitor page separate from `docs/EVIDENCE.md` so the Evidence Pack is not part of the site deployment. The user reported hardware tests complete and working. The Netlify site is manually deployed and is not linked to the Git repository for continuous deployment. Do not invent repository, release, page, or commit links. Record only links that exist.
 
 For this work, use `docs/EVIDENCE.md` as the Evidence Pack (the user's explicit replacement for the specification's generic `EVIDENCE.md` name). Include a summary table with Stage, Model, Reasoning level, Status, and Commit link, and sections for Understand, Plan, Build, Test, Review, Document, Ship, and Automate. For each section record task, exact prompt, model, reasoning level, why chosen, result, check, problems/fixes, and commit link. Mark stages not begun as `Not started`. Update evidence after every task. Record the model as GPT-6 and reasoning level as `unknown / not exposed` unless the user supplies a different label. Never fabricate results, checks, models, reasoning levels, or links.
 
@@ -57,5 +57,5 @@ For this work, use `docs/EVIDENCE.md` as the Evidence Pack (the user's explicit 
 - Work on one gate at a time; stop after each gate for the user's real-device test.
 - Never claim hardware behavior works unless the user confirms it.
 - After each task, report changed files and suggest a commit message.
-- The user reported G1 passed on 2026-12-16; do not infer current WinForms hardware behavior from that report. Keep the product to exactly two devices and the volume controls independent, then give run/test instructions and stop for hardware feedback.
+- Keep the product to exactly two devices and the volume controls independent. Attribute hardware conclusions to user reports and do not invent test details.
 - Do not infer unresolved specification decisions: workshop lifecycle-stage names, submission deadline, physical test devices, or an organizer-provided evidence template. The user supplied the stage names and evidence format for this Evidence Pack.

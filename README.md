@@ -22,9 +22,7 @@ Local-only folders such as `.vs/` (Visual Studio cache), `.codetemp/` (temporary
 
 ## Netlify website
 
-Connect this GitHub repository in Netlify. The included `netlify.toml` sets `site/` as the publish directory; no build command is needed. Netlify will publish `site/index.html` and redeploy when the connected branch is updated.
-
-For manual drag-and-drop deployment, upload the contents of `site/` (currently just `index.html`). `docs/EVIDENCE.md` stays in the repository and is not part of the site upload.
+The site is published at [twoears.netlify.app](https://twoears.netlify.app). This Netlify project is not connected to GitHub for automatic deployment. To publish a page update manually, upload only the contents of `site/` (currently `index.html`); `docs/EVIDENCE.md` is not part of the visitor site.
 
 ## Current status
 
@@ -32,9 +30,8 @@ For manual drag-and-drop deployment, upload the contents of `site/` (currently j
 - WinForms audio: the user confirmed the current two-device build plays correctly on one wired-source and Bluetooth-copy pair. Device models and test duration were not recorded; this does not verify another laptop or every routing, volume, disconnect, and long-duration case.
 - Windows default output switching relies on an undocumented Windows interface. The user must test it on this laptop and another laptop before relying on it.
 - The specified 0–500 ms delay slider for the second device does not currently exist. It has not been added pending user confirmation.
-- The `v0.1.0` GitHub Release contains a self-contained `win-x64` executable.
-- Netlify files are prepared locally; deployment is pending a Netlify connection in this environment.
-- See [the hardware check](docs/HARDWARE-CHECKLIST.md) for cases not included in the user's confirmation.
+- The latest GitHub Release contains a self-contained `win-x64` executable.
+- The visitor page is published at [twoears.netlify.app](https://twoears.netlify.app). The current production deploy was manually uploaded; the Netlify site is not linked to this Git repository for automatic deploys.
 
 Future work: Experiments with more than two devices showed reliability and sync problems and were not included.
 
@@ -79,7 +76,7 @@ dotnet build .\TwoEars.G1\TwoEars.G1.csproj
 
 ## Publish a Windows release
 
-Push a version tag such as `v0.1.0` to trigger `.github/workflows/create-release.yml`. The workflow publishes a self-contained, single-file `win-x64` executable and attaches it to a GitHub Release. GitHub Actions needs the repository's default `GITHUB_TOKEN` with contents write permission, as declared in the workflow.
+Push a version tag such as `v0.1.1` to trigger `.github/workflows/create-release.yml`. The workflow publishes a self-contained, single-file `win-x64` executable and attaches it to a GitHub Release. GitHub Actions needs the repository's default `GITHUB_TOKEN` with contents write permission, as declared in the workflow.
 
 The app requests low capture and playback buffer times, but this does not guarantee zero end-to-end delay. Device drivers and Bluetooth can add latency. No synchronization or latency result is claimed until verified on hardware.
 
