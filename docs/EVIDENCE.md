@@ -110,9 +110,9 @@ RULES — Build and run the tests. Report what passed and failed. Do not add new
 - **Model:** GPT-6.
 - **Reasoning level:** unknown / not exposed (user-provided label).
 - **Why chosen:** The user reports the continuity issue persists. Another blind change to buffering could trade interruptions for more delay without identifying whether the queue or endpoint is responsible.
-- **Result:** No code or hardware behavior is claimed fixed in this follow-up. Source review found that an empty queue is padded with silence and a full queue discards the oldest samples; the relay has no counters to tell which condition occurred during the user's playback. Further diagnosis needs the user's device types/models and whether the source continues while the copy breaks.
-- **How checked:** Reviewed `RealtimeAudioBuffer.Read`/`AddSamples` and the capture/playback stopped-event handlers in `WasapiLoopbackRelay`. No device session was available for reproduction; no build or audio test was run for this report.
-- **Problems and fixes:** The current fault message reports stream stop exceptions but does not distinguish buffer underruns, queue overflow, crackling, or hardware endpoint interruptions. Asked the user for source/copy models, connection type, the break symptom, and whether source audio continues.
+- **Result:** The user reports the source is a wired headphone and remains clear, while the second Bluetooth headphone frequently goes silent and resumes. No code or hardware behavior is claimed fixed. Source review found that an empty queue is padded with silence and a full queue discards the oldest samples; the relay has no counters to tell which condition occurred during playback.
+- **How checked:** Reviewed `RealtimeAudioBuffer.Read`/`AddSamples` and the capture/playback stopped-event handlers in `WasapiLoopbackRelay`. The user's report is the only hardware evidence; no device session was available for reproduction, and no build or audio test was run for this follow-up.
+- **Problems and fixes:** The current fault message reports stream stop exceptions but does not distinguish buffer underruns, queue overflow, Bluetooth endpoint pauses, or other dropouts. Asked the user to test Bluetooth playback with TwoEars stopped to isolate whether the endpoint also breaks outside the app.
 - **Commit link:** Pending local commit.
 
 ### Historical multi-output UI work (superseded on main)
