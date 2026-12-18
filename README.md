@@ -12,6 +12,8 @@ TwoEars is a Windows desktop app that routes audio from one selected output (the
 
 The source volume control changes the source output's Windows endpoint volume. The copy volume control changes only the copied stream.
 
+![TwoEars app showing one source and one copy device](docs/images/twoears-app.png)
+
 ## Requirements
 
 - Windows 10 or 11 x64
