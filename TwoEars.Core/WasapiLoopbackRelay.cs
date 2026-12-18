@@ -7,17 +7,14 @@ namespace TwoEars.Core;
 [SupportedOSPlatform("windows")]
 public sealed class WasapiLoopbackRelay : IAudioRelay
 {
-    // Larger requests trade some extra copy latency for more tolerance to device scheduling jitter.
-    private const int CaptureBufferMilliseconds = 50;
-    private const int PlaybackBufferMilliseconds = 80;
-    private static readonly TimeSpan AudioQueueCapacity = TimeSpan.FromMilliseconds(500);
+    private const int RequestedBufferMilliseconds = 20;
 
     private readonly object _gate = new();
     private readonly WindowsDefaultAudioRouter _router = new();
     private MMDevice? _source;
     private MMDevice? _destination;
     private WasapiCapture? _capture;
-    private RealtimeAudioBuffer? _buffer;
+    private BufferedWaveProvider? _buffer;
     private MediaFoundationResampler? _resampler;
     private WasapiOut? _playback;
     private volatile bool _stopRequested;
@@ -43,7 +40,7 @@ public sealed class WasapiLoopbackRelay : IAudioRelay
             MMDevice? source = null;
             MMDevice? destination = null;
             WasapiCapture? capture = null;
-            RealtimeAudioBuffer? buffer = null;
+            BufferedWaveProvider? buffer = null;
             MediaFoundationResampler? resampler = null;
             WasapiOut? playback = null;
             var routed = false;
@@ -59,8 +56,13 @@ public sealed class WasapiLoopbackRelay : IAudioRelay
 
                 _router.RouteTemporarily(sourceDeviceId);
                 routed = true;
-                capture = new LowLatencyLoopbackCapture(source, bufferMilliseconds: CaptureBufferMilliseconds);
-                buffer = new RealtimeAudioBuffer(capture.WaveFormat, AudioQueueCapacity);
+                capture = new LowLatencyLoopbackCapture(source, bufferMilliseconds: RequestedBufferMilliseconds);
+                buffer = new BufferedWaveProvider(capture.WaveFormat)
+                {
+                    DiscardOnBufferOverflow = true,
+                    BufferDuration = TimeSpan.FromSeconds(2),
+                    ReadFully = true
+                };
                 if (!destination.AudioClient.MixFormat.Equals(capture.WaveFormat))
                 {
                     resampler = new MediaFoundationResampler(buffer, destination.AudioClient.MixFormat)
@@ -69,7 +71,7 @@ public sealed class WasapiLoopbackRelay : IAudioRelay
                     };
                 }
 
-                playback = new WasapiOut(destination, AudioClientShareMode.Shared, true, PlaybackBufferMilliseconds);
+                playback = new WasapiOut(destination, AudioClientShareMode.Shared, true, RequestedBufferMilliseconds);
                 playback.Init(resampler ?? (IWaveProvider)buffer);
                 playback.Volume = _destinationVolume;
                 playback.PlaybackStopped += (_, args) =>
@@ -154,7 +156,7 @@ public sealed class WasapiLoopbackRelay : IAudioRelay
         WasapiCapture? capture;
         MMDevice? source;
         MMDevice? destination;
-        RealtimeAudioBuffer? buffer;
+        BufferedWaveProvider? buffer;
         MediaFoundationResampler? resampler;
         WasapiOut? playback;
         lock (_gate)
