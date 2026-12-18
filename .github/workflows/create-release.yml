@@ -17,6 +17,12 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+      - name: Restore solution
+        run: dotnet restore .\TwoEars.sln
+      - name: Build solution
+        run: dotnet build .\TwoEars.sln --configuration Release --no-restore
+      - name: Run automated tests
+        run: dotnet test .\TwoEars.sln --configuration Release --no-build --no-restore
       - name: Publish self-contained single-file app
         shell: pwsh
         run: >-

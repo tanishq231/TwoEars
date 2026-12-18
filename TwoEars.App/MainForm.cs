@@ -15,6 +15,7 @@ internal sealed class MainForm : Form
 
     private readonly IAudioDeviceCatalog _deviceCatalog;
     private readonly IAudioRelay _relay;
+    private readonly AudioVolumeLevels _volumeLevels = new();
     private readonly Icon _windowIcon;
     private readonly ComboBox _sourcePicker = new();
     private readonly Label _sourceState = new();
@@ -253,7 +254,7 @@ internal sealed class MainForm : Form
             _sourceVolumeValue.Text = $"{_sourceVolume.Value}%";
             if (!_updatingSourceVolume && _sourcePicker.SelectedItem is AudioOutputDevice device)
             {
-                try { _deviceCatalog.SetOutputVolume(device.Id, _sourceVolume.Value / 100f); }
+                try { _deviceCatalog.SetOutputVolume(device.Id, _volumeLevels.SetSource(_sourceVolume.Value / 100f)); }
                 catch (Exception exception) { OnRelayFaulted($"Could not change the source device Windows volume: {exception.Message}"); }
             }
         };
@@ -302,7 +303,7 @@ internal sealed class MainForm : Form
         _destinationVolume.ValueChanged += (_, _) =>
         {
             _destinationVolumeValue.Text = $"{_destinationVolume.Value}%";
-            _relay.SetDestinationVolume(_destinationVolume.Value / 100f);
+            _relay.SetDestinationVolume(_volumeLevels.SetCopy(_destinationVolume.Value / 100f));
         };
         return panel;
     }
@@ -474,15 +475,18 @@ internal sealed class MainForm : Form
     {
         if (_sourcePicker.SelectedItem is not AudioOutputDevice source ||
             _destinationPicker.SelectedItem is not AudioOutputDevice destination ||
-            string.Equals(source.Id, destination.Id, StringComparison.OrdinalIgnoreCase))
+            !AudioRoutingRules.IsValidDevicePair(source.Id, destination.Id))
+        {
+            SetStatus("Choose an active source and a different copy device before starting.", error: true);
             return;
+        }
 
         SetBusy(true);
         SetStatus("Starting audio…");
         try
         {
             await _relay.StartAsync(source.Id, destination.Id);
-            _relay.SetDestinationVolume(_destinationVolume.Value / 100f);
+            _relay.SetDestinationVolume(_volumeLevels.Copy);
             _running = true;
             _windowsOutputRerouted = true;
             UpdateDeviceStatus();
@@ -551,6 +555,7 @@ internal sealed class MainForm : Form
         {
             var value = source is null ? 100 : (int)Math.Round(_deviceCatalog.GetOutputVolume(source.Id) * 100f);
             _sourceVolume.Value = Math.Clamp(value, _sourceVolume.Minimum, _sourceVolume.Maximum);
+            _volumeLevels.SetSource(_sourceVolume.Value / 100f);
             _sourceVolumeValue.Text = $"{_sourceVolume.Value}%";
         }
         catch (Exception exception)
@@ -570,9 +575,8 @@ internal sealed class MainForm : Form
         _destinationVolume.Enabled = !_busy;
         var source = _sourcePicker.SelectedItem as AudioOutputDevice;
         var destination = _destinationPicker.SelectedItem as AudioOutputDevice;
-        var distinct = source is not null && destination is not null &&
-            !string.Equals(source.Id, destination.Id, StringComparison.OrdinalIgnoreCase);
-        _startButton.Enabled = !_busy && !_running && distinct;
+        var validPair = AudioRoutingRules.IsValidDevicePair(source?.Id, destination?.Id);
+        _startButton.Enabled = !_busy && !_running && validPair;
         _stopButton.Enabled = !_busy && (_running || _relay.IsRunning);
     }
 

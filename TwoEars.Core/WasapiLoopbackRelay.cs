@@ -32,9 +32,7 @@ public sealed class WasapiLoopbackRelay : IAudioRelay
         {
             if (_capture is not null)
                 throw new InvalidOperationException("Audio is already running.");
-            if (string.IsNullOrWhiteSpace(sourceDeviceId) || string.IsNullOrWhiteSpace(destinationDeviceId) ||
-                string.Equals(sourceDeviceId, destinationDeviceId, StringComparison.OrdinalIgnoreCase))
-                throw new ArgumentException("Choose a copy device that is different from the source device.");
+            AudioRoutingRules.ValidateDevicePair(sourceDeviceId, destinationDeviceId);
 
             using var enumerator = new MMDeviceEnumerator();
             MMDevice? source = null;

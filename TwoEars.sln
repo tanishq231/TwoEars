@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TwoEars.Core", "TwoEars.Cor
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TwoEars.G1", "TwoEars.G1\TwoEars.G1.csproj", "{9AA0261E-E4CD-460B-B100-FE73FA3927A0}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TwoEars.Tests", "TwoEars.Tests\TwoEars.Tests.csproj", "{FC4F608F-52FD-4F6A-9084-0CD1438A69EC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -55,6 +57,18 @@ Global
 		{9AA0261E-E4CD-460B-B100-FE73FA3927A0}.Release|x64.Build.0 = Release|Any CPU
 		{9AA0261E-E4CD-460B-B100-FE73FA3927A0}.Release|x86.ActiveCfg = Release|Any CPU
 		{9AA0261E-E4CD-460B-B100-FE73FA3927A0}.Release|x86.Build.0 = Release|Any CPU
+		{FC4F608F-52FD-4F6A-9084-0CD1438A69EC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FC4F608F-52FD-4F6A-9084-0CD1438A69EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FC4F608F-52FD-4F6A-9084-0CD1438A69EC}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{FC4F608F-52FD-4F6A-9084-0CD1438A69EC}.Debug|x64.Build.0 = Debug|Any CPU
+		{FC4F608F-52FD-4F6A-9084-0CD1438A69EC}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{FC4F608F-52FD-4F6A-9084-0CD1438A69EC}.Debug|x86.Build.0 = Debug|Any CPU
+		{FC4F608F-52FD-4F6A-9084-0CD1438A69EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FC4F608F-52FD-4F6A-9084-0CD1438A69EC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FC4F608F-52FD-4F6A-9084-0CD1438A69EC}.Release|x64.ActiveCfg = Release|Any CPU
+		{FC4F608F-52FD-4F6A-9084-0CD1438A69EC}.Release|x64.Build.0 = Release|Any CPU
+		{FC4F608F-52FD-4F6A-9084-0CD1438A69EC}.Release|x86.ActiveCfg = Release|Any CPU
+		{FC4F608F-52FD-4F6A-9084-0CD1438A69EC}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

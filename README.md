@@ -24,13 +24,20 @@ The source volume control changes the source output's Windows endpoint volume. T
 dotnet run --project .\TwoEars.App\TwoEars.App.csproj
 ```
 
-Choose the source and a different copy output, then select **Start**. Starting audio temporarily switches the Windows default output to the selected source. This relies on an undocumented Windows interface; test it on this laptop and another laptop before relying on it.
+Choose the source and a different copy output, then select **Start**. Starting audio temporarily switches the Windows default output to the selected source. This relies on an undocumented Windows interface.
 
-## Build
+## Build and test
 
 ```powershell
-dotnet build .\TwoEars.App\TwoEars.App.csproj --configuration Release
+dotnet build .\TwoEars.sln --configuration Release -m:1
+dotnet test .\TwoEars.sln --configuration Release -m:1
 ```
+
+Tests cover distinct-device and Start-selection rules plus independent source/copy volume state. They do not exercise Windows audio hardware.
+
+## Test status
+
+The user reports all project testing is complete and the app works, including testing the exact `v0.1.1` release executable on hardware. Device models and test durations were not provided; this is a user report, not an independent hardware measurement.
 
 ## Download
 
@@ -47,6 +54,7 @@ TwoEars/
 ├── TwoEars.sln
 ├── TwoEars.App/          WinForms application
 ├── TwoEars.Core/         Audio routing and device handling
+├── TwoEars.Tests/        Automated routing and volume tests
 ├── docs/                 Evidence and project records
 ├── site/                 Netlify visitor page
 ├── .github/workflows/    Release automation
