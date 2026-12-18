@@ -8,8 +8,8 @@ This file records only work and checks that have actually happened. The feature 
 |---|---|---|---|---|
 | Understand | GPT-6 | Unknown / not exposed | Complete | None |
 | Plan | GPT-6 | Unknown / not exposed | Complete | None |
-| Build | GPT-6 | unknown / not exposed | Complete (two-device reduction, 20 ms requests, and bounded fresh-audio queue built; hardware check pending) | c5b4810 (local; not pushed) |
-| Test | GPT-6 | unknown / not exposed | Build passed; no test project exists; hardware check pending | c5b4810 (local; not pushed) |
+| Build | GPT-6 | unknown / not exposed | Complete (two-device reduction, stable-buffer tuning, and bounded fresh-audio queue built; hardware check pending) | 116be2e (local; not pushed) |
+| Test | GPT-6 | unknown / not exposed | Build passed; no test project exists; hardware check pending | 116be2e (local; not pushed) |
 | Review | GPT-6 | unknown / not exposed | Complete (two-device scope reviewed; hardware behavior not verified) | 6badfd2 (local; not pushed) |
 | Document | GPT-6 | unknown / not exposed | Complete (two-device instructions updated; site deployment pending) | 6badfd2 (local; not pushed) |
 | Ship | GPT-6 | Unknown / not exposed | In progress (v0.1.0 EXE release live; Netlify site held for hardware test) | [v0.1.0](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0) |
@@ -90,6 +90,18 @@ RULES — Build and run the tests. Report what passed and failed. Do not add new
 - **How checked:** `dotnet build .\TwoEars.sln --no-restore -m:1 -nodeReuse:false -v:minimal -p:OutputPath=D:\TwoEars\artifacts\verify-realtime-buffer\` succeeded with 0 warnings and 0 errors. `dotnet test .\TwoEars.sln --no-restore --no-build -m:1 -nodeReuse:false -v:normal` exited 0, but the solution has no test project and ran no tests. `git diff --check` passed. Hardware playback remains untested.
 - **Problems and fixes:** The shell did not permit process enumeration, so potentially active verification output folders were retained. The workspace's `.vs`, `.codetemp/dotnet`, `.codetemp/nuget`, `artifacts/publish`, and verification outputs are generated or tool-managed, not extra application source. No unnecessary source code was deleted without proof that it is unused.
 - **Commit link:** c5b4810 (local; not pushed).
+
+### Reduce copy interruptions
+
+- **Task:** Address the user's report that the second device's audio lags, stops briefly, and resumes.
+- **Exact prompt:** “Their is lag in output of second audio devices. It stops for a bit and starts again”.
+- **Model:** GPT-6.
+- **Reasoning level:** unknown / not exposed (user-provided label).
+- **Why chosen:** The prior 20 ms capture and playback requests and 250 ms queue had limited tolerance for device scheduling variation. A larger playback request and queue can reduce underruns, at the cost of some additional copy latency.
+- **Result:** Set capture request to 50 ms, playback request to 80 ms, and bounded queue capacity to 500 ms. The queue still discards old samples if full to cap stale latency. Hardware playback has not been retested, so this is a tuning attempt rather than a verified fix.
+- **How checked:** The full solution built with 0 warnings and 0 errors to `artifacts/verify-continuous-copy/`. `dotnet test` exited 0, but no test project exists, so no tests ran. `git diff --check` passed.
+- **Problems and fixes:** Continuity and copy latency trade off against one another; the user needs to retest on the two connected devices and report whether interruptions persist and the copy delay changed.
+- **Commit link:** 116be2e (local; not pushed).
 
 ### Historical multi-output UI work (superseded on main)
 
