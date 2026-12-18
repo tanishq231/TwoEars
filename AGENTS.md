@@ -36,7 +36,7 @@ The specification names C#, .NET 10, WinForms, NAudio, and xUnit. Its suggested 
 ## Gates and stop conditions
 
 1. G1 (day 1): console prototype plays one video on both devices. **User confirmed this gate passed on 2026-12-16.**
-2. G2 (day 2): UI Start and Stop. **User reports audio works on one wired-source/Bluetooth-copy pair; other G2 routing and volume checks were not separately described.**
+2. G2 (day 2): UI Start and Stop. **User reports testing is complete and the current app is working; they described a wired-source/Bluetooth-copy pair. Device models and test duration were not provided.**
 3. G3 (day 3): source and second-device volume changes during playback; the 0–500 ms delay control remains unimplemented pending user confirmation.
 4. G4 (day 4): unplugging either device does not crash.
 5. G5 (day 5): automated tests pass and 20 minutes of playback has no growing delay or crash.

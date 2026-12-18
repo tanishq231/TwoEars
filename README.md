@@ -1,87 +1,63 @@
 # TwoEars
 
-TwoEars is a Windows app that captures audio from one output device and plays it through one separate copy device. Each device has its own volume control. Audio processing is local and is not saved.
+TwoEars is a Windows desktop app that routes audio from one selected output (the source) to exactly one different output (the copy). Each device has its own volume control. Audio is processed locally and is not saved.
 
-## Folder map
+## Features
 
-```text
-TwoEars/
-├── TwoEars.sln                    Open all projects in Visual Studio
-├── TwoEars.App/                   Windows desktop interface
-├── TwoEars.Core/                  Audio routing and device code
-├── TwoEars.G1/                    Original console proof of concept
-├── docs/                          Codex Evidence Pack and project records
-├── site/                          One-page visitor download website
-├── .github/workflows/             Windows release automation
-├── netlify.toml                   Netlify publish folder configuration
-├── AGENTS.md                      Project rules and development scope
-└── README.md                      Project overview and instructions
-```
+- Lists active audio outputs and lets you refresh the list.
+- Uses one source and one distinct copy device; the copy cannot be the source.
+- Provides Start and Stop controls and a separate volume control for each device.
+- Stops safely on audio errors or disconnects and releases audio resources on Stop and exit.
+- Keeps audio in a bounded in-memory buffer.
 
-Local-only folders such as `.vs/` (Visual Studio cache), `.codetemp/` (temporary build checks), and `artifacts/` (locally published app) are generated during development and ignored by Git. They are not source code.
-
-## Netlify website
-
-The site is published at [twoears.netlify.app](https://twoears.netlify.app). This Netlify project is not connected to GitHub for automatic deployment. To publish a page update manually, upload only the contents of `site/` (currently `index.html`); `docs/EVIDENCE.md` is not part of the visitor site.
-
-## Current status
-
-- G1 console prototype: the user confirmed G1 worked on hardware on 2026-12-16; this does not verify the current WinForms app.
-- WinForms audio: the user confirmed the current two-device build plays correctly on one wired-source and Bluetooth-copy pair. Device models and test duration were not recorded; this does not verify another laptop or every routing, volume, disconnect, and long-duration case.
-- Windows default output switching relies on an undocumented Windows interface. The user must test it on this laptop and another laptop before relying on it.
-- The specified 0–500 ms delay slider for the second device does not currently exist. It has not been added pending user confirmation.
-- The latest GitHub Release contains a self-contained `win-x64` executable.
-- The visitor page is published at [twoears.netlify.app](https://twoears.netlify.app). The current production deploy was manually uploaded; the Netlify site is not linked to this Git repository for automatic deploys.
-
-Future work: Experiments with more than two devices showed reliability and sync problems and were not included.
-
-## Download for regular users
-
-Download the latest single-file app release here:
-
-`https://github.com/tanishq231/TwoEars/releases/latest/download/TwoEars-win-x64.exe`
-
-The one-page user guide is in [`site/index.html`](site/index.html) and is configured for Netlify deployment.
+The source volume control changes the source output's Windows endpoint volume. The copy volume control changes only the copied stream.
 
 ## Requirements
 
 - Windows 10 or 11 x64
-- .NET 10 SDK
-- Two active and distinct audio output devices
+- .NET 10 SDK to build from source
+- Two active, distinct audio output devices
 
-## Run the app from source
-
-From the repository root:
+## Run from source
 
 ```powershell
 dotnet run --project .\TwoEars.App\TwoEars.App.csproj
 ```
 
-Choose the first/source output, select a different second output, then select **Start**. TwoEars attempts to route Windows audio to the selected first output and restore the previous output on Stop. The source volume slider changes that output's Windows volume; the second-device slider changes only the copied stream. Test routing and restoration on both laptops before relying on them.
-
-## Run the G1 console prototype
-
-```powershell
-dotnet run --project .\TwoEars.G1\TwoEars.G1.csproj
-```
-
-Follow the console prompts to choose an output distinct from the default source.
+Choose the source and a different copy output, then select **Start**. Starting audio temporarily switches the Windows default output to the selected source. This relies on an undocumented Windows interface; test it on this laptop and another laptop before relying on it.
 
 ## Build
 
 ```powershell
-dotnet build .\TwoEars.App\TwoEars.App.csproj
-dotnet build .\TwoEars.G1\TwoEars.G1.csproj
+dotnet build .\TwoEars.App\TwoEars.App.csproj --configuration Release
 ```
 
-## Publish a Windows release
+## Download
 
-Push a version tag such as `v0.1.1` to trigger `.github/workflows/create-release.yml`. The workflow publishes a self-contained, single-file `win-x64` executable and attaches it to a GitHub Release. GitHub Actions needs the repository's default `GITHUB_TOKEN` with contents write permission, as declared in the workflow.
+Download the latest self-contained Windows release: [TwoEars-win-x64.exe](https://github.com/tanishq231/TwoEars/releases/latest/download/TwoEars-win-x64.exe).
 
-The app requests low capture and playback buffer times, but this does not guarantee zero end-to-end delay. Device drivers and Bluetooth can add latency. No synchronization or latency result is claimed until verified on hardware.
+The visitor page is published at [twoears.netlify.app](https://twoears.netlify.app). The site is manually deployed and is not connected to GitHub for automatic deploys. To update it, upload only the contents of `site/`; `docs/EVIDENCE.md` is not part of the visitor site.
+
+The published app targets Windows 10/11 x64 and is packaged as a single file. The app requests low capture and playback buffer times, but this does not guarantee zero end-to-end delay or synchronization. Bluetooth transport latency depends on the device.
+
+## Project layout
+
+```text
+TwoEars/
+├── TwoEars.sln
+├── TwoEars.App/          WinForms application
+├── TwoEars.Core/         Audio routing and device handling
+├── docs/                 Evidence and project records
+├── site/                 Netlify visitor page
+├── .github/workflows/    Release automation
+├── netlify.toml          Netlify publish configuration
+├── AGENTS.md             Project development rules
+└── README.md             Project overview
+```
 
 ## Project records
 
 - [Project instructions](AGENTS.md)
 - [Codex Evidence Pack](docs/EVIDENCE.md)
 
+Future work: Experiments with more than two devices showed reliability and sync problems and were not included.

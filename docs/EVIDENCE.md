@@ -9,13 +9,13 @@ This concise record covers the current two-device build, user-reported hardware 
 | Understand | GPT-6 | unknown / not exposed | Complete | 6badfd2 (local) |
 | Plan | GPT-6 | unknown / not exposed | Complete | d5e937c, 6badfd2 (local) |
 | Build | GPT-6 | unknown / not exposed | Complete: two-device app; 40 ms capture/playback requests and two-second bounded queue | ebc05b2 (local) |
-| Test | GPT-6 | unknown / not exposed | User reports hardware testing complete and working; app/G1 builds and app publish passed; no automated test project exists | 14be7b3 (local) |
+| Test | GPT-6 | unknown / not exposed | User reports hardware testing complete and working; app/G1 builds and app publish passed; solution tests unavailable because no test project exists | 14be7b3 (local); 86e4924 (GitHub) |
 | Review | GPT-6 | unknown / not exposed | Complete for the two-device scope; hardware result is user-reported | 6badfd2 (local) |
 | Document | GPT-6 | unknown / not exposed | Two-device documentation and responsive Netlify page updated | 9f121fa (local) |
-| Ship | GPT-6 | unknown / not exposed | Updated release and Netlify deployment in progress | 649771b (release); https://twoears.netlify.app |
-| Automate | GPT-6 | unknown / not exposed | Release workflow configured; release and Netlify deploy verification pending | 649771b (release); https://twoears.netlify.app |
+| Ship | GPT-6 | unknown / not exposed | GitHub v0.1.1 release and updated Netlify production deploy verified | [86e4924](https://github.com/tanishq231/TwoEars/commit/86e4924accbe4d9092bdc1cfcc3af1a4d4f89954); [v0.1.1](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.1); https://twoears.netlify.app |
+| Automate | GPT-6 | unknown / not exposed | v0.1.1 release workflow succeeded; Netlify deploy reports ready | [workflow run](https://github.com/tanishq231/TwoEars/actions/runs/50304392455); [Netlify](https://twoears.netlify.app) |
 
-Local commits are not necessarily pushed. The experimental multi-device work is preserved on `multi-device-experiment`; current `main` supports exactly one source and one copy.
+All `main` commits through the release-source commit are pushed to GitHub. The experimental multi-device work remains on `multi-device-experiment`; current `main` supports exactly one source and one copy.
 
 ## Understand
 
@@ -107,11 +107,11 @@ Local commits are not necessarily pushed. The experimental multi-device work is 
 
 ## Updated release and site
 
-- **Task:** Publish updated repository code, release the updated app, refresh the Netlify deployment, and remove the hardware checklist.
-- **Exact prompt:** “now do the github changes. Release the updated app, make changes in deployment and add updated code”; “remove the hardware-checklist and also check the release that we are going to upload is same as that to current netlify deployed app”.
+- **Task:** Publish updated repository code, release the updated app, refresh the Netlify deployment, remove the hardware checklist, and keep the README to current project information.
+- **Exact prompt:** “now do the github changes. Release the updated app, make changes in deployment and add updated code”; “remove the hardware-checklist and also check the release that we are going to upload is same as that to current netlify deployed app”; “change the readme I don't think their is any need to write about anything about G1 only project related data in readme”.
 - **Model:** GPT-6. **Reasoning level:** unknown / not exposed (user supplied).
 - **Why chosen:** The user requested publishing the prepared two-device build and checking the website's download target against the updated app.
-- **Result:** The Netlify site is a static download page, not the application binary. Its buttons target GitHub's latest `TwoEars-win-x64.exe`; the locally published win-x64 artifact has SHA-256 `6d2ef11c1ddea212c0beac8f0bd0c0830dadefe60e31e31c209e0b6e443fc637` and size 51,921,251 bytes. An updated release and redeployment are being prepared; no deployment or public release result is claimed yet.
-- **How checked:** App and G1 project builds succeeded; the app publish succeeded. Solution-level build and `dotnet test` exited 1 without a diagnostic; the solution contains no test project. Publish logged NU1900 because NuGet vulnerability metadata was unreachable. The release workflow/package still requires remote verification.
-- **Problems/fixes:** Disabled CLI telemetry and MSBuild servers after the sandbox blocked registry access and MSBuild server startup. No hardware behavior was independently retested.
-- **Commit link:** To be recorded after committing this task.
+- **Result:** Pushed the updated code to `main` at commit `86e4924accbe4d9092bdc1cfcc3af1a4d4f89954`, removed `docs/HARDWARE-CHECKLIST.md`, and published GitHub release `v0.1.1`. The README now describes only the current app and repository, without G1 history or run/build instructions. The Netlify site is a static download page, not the application binary; its download buttons target GitHub's latest executable. The refreshed production deploy is ready. The locally published win-x64 artifact has SHA-256 `6d2ef11c1ddea212c0beac8f0bd0c0830dadefe60e31e31c209e0b6e443fc637` (51,921,251 bytes); the GitHub release download has SHA-256 `44638eecfed573eae1a5e7b2f4307b22f5c507b86129390d2b94908271103a42` (51,921,249 bytes). The binaries differ byte-for-byte; the release page link itself resolves to the published v0.1.1 asset built from the same source tag as the pushed code.
+- **How checked:** `TwoEars.App` and `TwoEars.G1` project builds succeeded; the self-contained app publish succeeded. `dotnet build TwoEars.sln` and `dotnet test TwoEars.sln` exited 1 without useful diagnostics; the solution contains no test project. GitHub API reports workflow run [50304392455](https://github.com/tanishq231/TwoEars/actions/runs/50304392455) completed successfully for tag `v0.1.1` at commit `86e4924`; release asset is [TwoEars-win-x64.exe](https://github.com/tanishq231/TwoEars/releases/download/v0.1.1/TwoEars-win-x64.exe). The live page returned HTTP 200 and its 15,435 bytes match `site/index.html` SHA-256 `afc4c3b62f05a4373aea9e545197dd48343ccb8435686f8f52bdd7bdd4bd02ce`. Its latest-download URL returned HTTP 200 and the v0.1.1 asset above. Netlify deploy `6b2534518a4b5aeb2e7cc383` reports ready.
+- **Problems/fixes:** Publish logged NU1900 because NuGet vulnerability metadata could not be reached. The local and GitHub executables are not byte-identical (local SDK 11.0.101; release workflow uses .NET 10.0.x); no cause for their binary difference was established. The Netlify page is not the application itself; its latest link was checked against the new release. No hardware behavior was independently retested.
+- **Commit link:** [86e4924](https://github.com/tanishq231/TwoEars/commit/86e4924accbe4d9092bdc1cfcc3af1a4d4f89954) (release source); README/evidence follow-up commit to be recorded after push.
