@@ -8,8 +8,8 @@ This file records only work and checks that have actually happened. The feature 
 |---|---|---|---|---|
 | Understand | GPT-6 | Unknown / not exposed | Complete | None |
 | Plan | GPT-6 | Unknown / not exposed | Complete | None |
-| Build | GPT-6 | unknown / not exposed | Complete (two-device reduction and restored prior audio buffering built; hardware check pending) | ea23273 (local; not pushed) |
-| Test | GPT-6 | unknown / not exposed | Build passed; no test project exists; hardware check pending | ea23273 (local; not pushed) |
+| Build | GPT-6 | unknown / not exposed | Complete (two-device reduction and pre-latency 40 ms buffering built; hardware check pending) | ebc05b2 (local; not pushed) |
+| Test | GPT-6 | unknown / not exposed | Build passed; no test project exists; hardware check pending | ebc05b2 (local; not pushed) |
 | Review | GPT-6 | unknown / not exposed | Complete (two-device scope reviewed; hardware behavior not verified) | 6badfd2 (local; not pushed) |
 | Document | GPT-6 | unknown / not exposed | Complete (two-device instructions updated; site deployment pending) | 6badfd2 (local; not pushed) |
 | Ship | GPT-6 | Unknown / not exposed | In progress (v0.1.0 EXE release live; Netlify site held for hardware test) | [v0.1.0](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.0) |
@@ -122,10 +122,22 @@ RULES — Build and run the tests. Report what passed and failed. Do not add new
 - **Model:** GPT-6.
 - **Reasoning level:** unknown / not exposed (user-provided label).
 - **Why chosen:** The user identified the regression from the buffering changes and explicitly requested returning to the previously usable behavior.
-- **Result:** Restored the previous 20 ms capture/playback requests and two-second `BufferedWaveProvider`. Removed the unused custom ring buffer. This restores the earlier configuration only; the delay remains unresolved and no hardware playback has been rechecked.
+- **Result:** Restored the pre-ring-queue 20 ms capture/playback requests and two-second `BufferedWaveProvider`. Removed the unused custom ring buffer. Later source-history review showed that the earlier pre-latency setup used 40 ms requests; see the correction below. No hardware playback was rechecked.
 - **How checked:** Built all solution projects to `artifacts/verify-buffer-rollback/`; build succeeded with 0 warnings and 0 errors. `dotnet test` exited 0 but ran no tests because no test project exists. `git diff --check` passed.
 - **Problems and fixes:** The prior 50/80 ms requests and 500 ms custom queue did not suit the user's setup and caused audible breaks according to the user. Latency should be addressed separately without repeating unverified buffering changes.
 - **Commit link:** ea23273 (local; not pushed).
+
+### Restore the earlier 40 ms device requests
+
+- **Task:** Correct the incomplete rollback after the user reported that second-device audio still cuts out and clarified that the stream does not stop.
+- **Exact prompt:** “it is breaking again still not as it was perviously. The audio in second device is breaking”; “it does not stop it breaks”.
+- **Model:** GPT-6.
+- **Reasoning level:** unknown / not exposed (user-provided label).
+- **Why chosen:** Comparing history showed the pre-latency two-device relay at `6badfd2` requested 40 ms for capture and playback, while the first rollback restored the later 20 ms settings. Restoring both prior buffer parameters is a closer match to the earlier version the user said played continuously.
+- **Result:** Set both capture and playback requests to 40 ms; retained the two-second `BufferedWaveProvider` with overflow discard. This is a source-history correction, not a verified hardware fix. The user needs to try the built app again.
+- **How checked:** `git show 6badfd2:TwoEars.Core/WasapiLoopbackRelay.cs` confirmed 40 ms requests and the two-second queue. Solution build to `artifacts/verify-40ms/` succeeded with 0 warnings and 0 errors. `dotnet test` exited 0 but ran no tests because there is no test project. `git diff --check` passed.
+- **Problems and fixes:** The first rollback matched the immediately preceding 20 ms source but not the older 40 ms setup. The exact dropouts remain unverified by Codex.
+- **Commit link:** ebc05b2 (local; not pushed).
 
 ### Historical multi-output UI work (superseded on main)
 
