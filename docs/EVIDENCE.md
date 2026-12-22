@@ -1,19 +1,32 @@
 # TwoEars Codex Evidence Pack
 
+## Token usage summary
+
+- Turns: 54
+- Input: 129191749
+- Cached input: 127267888
+- Uncached input: 1923861
+- Output: 658853
+- Reasoning output: 373126
+- Total: 129850602
+
+Input includes cached input. Reasoning output is included in output. Do not add cached or reasoning tokens to the total.
+
 ## Transcript summary
 
 - Threads recorded: 3
 - Prompt entries: 96 (including 10 question-and-answer entries)
-- Recorded turn date range: 2026-12-16T11:05:43.000Z to 2026-12-22T11:12:01.000Z
+- Recorded turn date range: 2026-12-16T11:05:43.000Z to 2026-12-22T11:40:35.235Z
 - Thread metadata model: gpt-6-luna
 - Thread metadata effort: medium
+- Token usage matched for 51 turns, with 0 unmatched turns and 3 later turns.
 
 
 This pack combines the existing eight-stage project record with the available Codex session history. Hardware results in the stage record are user-reported. Historical statements describe the state at the time of recording.
 
 ## Submission checks
 
-- Codex usage endpoint reported 28% used in the account-wide 30-day window. Project token counts remain unavailable.
+- Codex usage endpoint reported 28% used in the account-wide 30-day window.
 - Compared the submission form with the stage record. Both list Understand, Plan, Build, Test, Review, Document, Ship, and Automate in that order.
 - The form specifies one supported file, up to 10 MB.
 - The form says to submit within one month of the workshop date. The date displayed in the form was 29 November 2026.
@@ -159,7 +172,7 @@ The multi-device experiment remains on `multi-device-experiment`; `main` support
 
 ## Codex session transcript register
 
-Source: Codex thread history, retrieved for this update. Dates are UTC turn start times. Individual message timestamps, per-turn model changes and token counts are not available in the thread reader. Model and effort below are the values reported in thread metadata. Prompts and assistant messages are reproduced from the returned text. Tool outputs and private reasoning are excluded. File changes are those recorded by the session, including intermediate changes later superseded. Commit attribution is only included when explicitly recorded in the response.
+Source: Codex thread history, retrieved for this update. Dates are UTC turn start times. Individual message timestamps and per-turn model changes are not available in the thread reader. Per-turn token counts come from Codex's local session logs and appear in each turn and in the Appendix. Model and effort below are the values reported in thread metadata. Prompts and assistant messages are reproduced from the returned text. Tool outputs and private reasoning are excluded. File changes are those recorded by the session, including intermediate changes later superseded. Commit attribution is only included when explicitly recorded in the response.
 
 ### Build TwoEars G1 audio loopback
 
@@ -169,7 +182,7 @@ Thread `01a27e86-b93a-7533-ad4f-eb24567c7407` · Model `gpt-6-luna` · Effort me
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 994477, cached input 962055, output 19002, reasoning output 6428, total 1013479
 - Duration: 512871 ms
 - Files recorded: `D:\TwoEars\AGENTS.md`, `D:\TwoEars\docs\EVIDENCE.md`, `D:\TwoEars\TwoEars.G1\Program.cs`, `D:\TwoEars\TwoEars.G1\TwoEars.G1.csproj`
 - Capabilities recorded: commandExecution, fileChange
@@ -275,7 +288,7 @@ Suggested commit message: `Build G1 WASAPI loopback console prototype`
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 44271, cached input 43456, output 113, reasoning output 0, total 44384
 - Duration: 3218 ms
 - Files recorded: not available
 - Capabilities recorded: not available
@@ -302,7 +315,7 @@ You’ll need the .NET 10 SDK and an internet connection the first time so NuGet
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 44689, cached input 44268, output 142, reasoning output 0, total 44831
 - Duration: 3745 ms
 - Files recorded: not available
 - Capabilities recorded: not available
@@ -359,7 +372,7 @@ If both devices appear in Windows Sound settings but the program still reports t
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 44961, cached input 44686, output 160, reasoning output 0, total 45121
 - Duration: 5193 ms
 - Files recorded: not available
 - Capabilities recorded: not available
@@ -398,7 +411,7 @@ Once Windows shows both the built-in output and the second device, run the progr
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 45141, cached input 44958, output 120, reasoning output 0, total 45261
 - Duration: 3364 ms
 - Files recorded: not available
 - Capabilities recorded: not available
@@ -420,7 +433,7 @@ If Windows lists two outputs but the program still shows that message, tell me t
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 45292, cached input 45138, output 594, reasoning output 516, total 45886
 - Duration: 12387 ms
 - Files recorded: not available
 - Capabilities recorded: not available
@@ -440,7 +453,7 @@ Once you confirm G1 passes—or explicitly change that rule—I can build the UI
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 2542023, cached input 2503279, output 26480, reasoning output 11817, total 2568503
 - Duration: 585508 ms
 - Files recorded: `D:\TwoEars\TwoEars.App\TwoEars.App.csproj`, `D:\TwoEars\TwoEars.Core\TwoEars.Core.csproj`, `D:\TwoEars\TwoEars.App\Form1.Designer.cs`, `D:\TwoEars\TwoEars.App\Form1.cs`, `D:\TwoEars\TwoEars.App\Program.cs`, `D:\TwoEars\TwoEars.Core\Class1.cs`, `D:\TwoEars\TwoEars.Core\AudioOutputDevice.cs`, `D:\TwoEars\TwoEars.Core\IAudioDeviceCatalog.cs`, `D:\TwoEars\TwoEars.Core\IAudioRelay.cs`, `D:\TwoEars\TwoEars.Core\WasapiAudioDeviceCatalog.cs`, `D:\TwoEars\TwoEars.Core\WasapiLoopbackRelay.cs`, `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\AGENTS.md`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, fileChange
@@ -509,7 +522,7 @@ Suggested commit message: `Add classic WinForms UI for G2 device routing`
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 84862, cached input 83919, output 77, reasoning output 0, total 84939
 - Duration: 3276 ms
 - Files recorded: not available
 - Capabilities recorded: not available
@@ -534,7 +547,7 @@ The app window should open. Connect both devices, choose the second output, pres
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 769954, cached input 752420, output 11718, reasoning output 5408, total 781672
 - Duration: 238535 ms
 - Files recorded: `D:\TwoEars\TwoEars.Core\AudioOutputDevice.cs`, `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, fileChange
@@ -573,7 +586,7 @@ Suggested commit message: `Fix device names and polish classic UI`
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 3206313, cached input 3158459, output 15979, reasoning output 9998, total 3222292
 - Duration: 435496 ms
 - Files recorded: `D:\TwoEars\TwoEars.Core\LowLatencyLoopbackCapture.cs`, `D:\TwoEars\TwoEars.Core\WasapiLoopbackRelay.cs`, `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\AGENTS.md`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, webSearch, fileChange
@@ -626,7 +639,7 @@ Suggested commit message: `Reduce requested loopback latency`
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 925326, cached input 920213, output 2341, reasoning output 1198, total 927667
 - Duration: 69783 ms
 - Files recorded: `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, fileChange
@@ -663,7 +676,7 @@ Suggested commit message: `Swap source and second-device card positions`
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 2975258, cached input 2957118, output 11827, reasoning output 5240, total 2987085
 - Duration: 255676 ms
 - Files recorded: `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\AGENTS.md`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, fileChange
@@ -710,7 +723,7 @@ Suggested commit message: `Let users choose both audio devices`
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 706267, cached input 701671, output 1691, reasoning output 990, total 707958
 - Duration: 46214 ms
 - Files recorded: `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, fileChange
@@ -740,7 +753,7 @@ Suggested commit message: `Document requested device-card order`
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 713948, cached input 712707, output 971, reasoning output 241, total 714919
 - Duration: 29252 ms
 - Files recorded: `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: fileChange, commandExecution
@@ -766,7 +779,7 @@ Suggested commit message: `Set first device left and second device right`
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 7338371, cached input 7252903, output 48872, reasoning output 34149, total 7387243
 - Duration: 1064582 ms
 - Files recorded: `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\TwoEars.App\TwoEarsLogo.cs`, `D:\TwoEars\AGENTS.md`, `D:\TwoEars\docs\EVIDENCE.md`, `D:\TwoEars\TwoEars.Core\WindowsDefaultAudioRouter.cs`, `D:\TwoEars\TwoEars.Core\WasapiLoopbackRelay.cs`, `D:\TwoEars\TwoEars.Core\IAudioRelay.cs`
 - Capabilities recorded: fileChange, commandExecution, webSearch, contextCompaction
@@ -873,7 +886,7 @@ I’m applying the `imagegen` skill for the logo asset, then I’ll wire the gen
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 61505, cached input 60053, output 406, reasoning output 184, total 61911
 - Duration: 13198 ms
 - Files recorded: not available
 - Capabilities recorded: webSearch
@@ -899,7 +912,7 @@ For TwoEars, **Test is the current stage**: the latest changes compiled, but the
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 1205128, cached input 1174333, output 6840, reasoning output 3503, total 1211968
 - Duration: 268912 ms
 - Files recorded: `D:\TwoEars\.gitignore`, `D:\TwoEars\README.md`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, mcpToolCall, fileChange, sleep
@@ -976,7 +989,7 @@ If GitHub prompts you to sign in, complete that in your browser. Your local comm
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 62117, cached input 61939, output 49, reasoning output 0, total 62166
 - Duration: 3156 ms
 - Files recorded: not available
 - Capabilities recorded: not available
@@ -994,7 +1007,7 @@ You’re at **Ship**. The local repo is ready, but it becomes a GitHub submissio
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 253384, cached input 251028, output 2609, reasoning output 1701, total 255993
 - Duration: 57747 ms
 - Files recorded: `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, fileChange
@@ -1022,7 +1035,7 @@ git push
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 13284902, cached input 13128629, output 79804, reasoning output 46858, total 13364706
 - Duration: 2004411 ms
 - Files recorded: `D:\TwoEars\docs\index.html`, `D:\TwoEars\README.md`, `D:\TwoEars\netlify.toml`, `D:\TwoEars\.github\workflows\publish-pages.yml`, `D:\TwoEars\docs\EVIDENCE.md`, `D:\TwoEars\AGENTS.md`, `D:\TwoEars\docs\HARDWARE-CHECKLIST.md`, `D:\TwoEars\TwoEars.sln`, `D:\TwoEars\.github\workflows\create-release.yml`, `D:\TwoEars\.gitignore`
 - Capabilities recorded: fileChange, commandExecution, mcpToolCall, sleep, webSearch
@@ -1167,7 +1180,7 @@ The self-contained EXE published successfully: about 52 MB, with no .NET install
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 452618, cached input 444328, output 1337, reasoning output 1019, total 453955
 - Duration: 36105 ms
 - Files recorded: not available
 - Capabilities recorded: webSearch
@@ -1197,7 +1210,7 @@ The old failed `github-pages` entry may remain in GitHub’s deployment history;
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 229413, cached input 228493, output 881, reasoning output 797, total 230294
 - Duration: 19977 ms
 - Files recorded: not available
 - Capabilities recorded: not available
@@ -1225,7 +1238,7 @@ This updates the GitHub repository. It **does not publish the Netlify site**; yo
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 4951142, cached input 4862316, output 30119, reasoning output 11033, total 4981261
 - Duration: 828834 ms
 - Files recorded: `D:\TwoEars\TwoEars.Core\IAudioRelay.cs`, `D:\TwoEars\TwoEars.Core\WasapiLoopbackRelay.cs`, `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\AGENTS.md`, `D:\TwoEars\docs\HARDWARE-CHECKLIST.md`, `D:\TwoEars\README.md`, `D:\TwoEars\site\index.html`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: fileChange, contextCompaction, commandExecution
@@ -1295,7 +1308,7 @@ Does the 10-device limit include the first/source device?
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 1904809, cached input 1885646, output 11349, reasoning output 5253, total 1916158
 - Duration: 307268 ms
 - Files recorded: `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\AGENTS.md`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, fileChange
@@ -1332,7 +1345,7 @@ Suggested commit message: `Make multi-output device selection easier to scan`
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 2559716, cached input 2541020, output 8756, reasoning output 4336, total 2568472
 - Duration: 277465 ms
 - Files recorded: `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, fileChange
@@ -1372,7 +1385,7 @@ Suggested commit message: `Improve TwoEars UI readability`
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 2741602, cached input 2717356, output 14104, reasoning output 8523, total 2755706
 - Duration: 331850 ms
 - Files recorded: `D:\TwoEars\TwoEars.Core\WasapiLoopbackRelay.cs`, `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\docs\EVIDENCE.md`, `D:\TwoEars\docs\HARDWARE-CHECKLIST.md`
 - Capabilities recorded: commandExecution, fileChange
@@ -1404,7 +1417,7 @@ Changed for this fix: [MainForm.cs](D:/TwoEars/TwoEars.App/MainForm.cs), [Wasapi
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 2479141, cached input 2461972, output 10693, reasoning output 6212, total 2489834
 - Duration: 348239 ms
 - Files recorded: `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\docs\EVIDENCE.md`, `D:\TwoEars\docs\HARDWARE-CHECKLIST.md`
 - Capabilities recorded: fileChange, commandExecution
@@ -1440,7 +1453,7 @@ Changed for this request: [MainForm.cs](D:/TwoEars/TwoEars.App/MainForm.cs), [EV
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 2279274, cached input 2273840, output 2864, reasoning output 1372, total 2282138
 - Duration: 139792 ms
 - Files recorded: `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: fileChange, commandExecution
@@ -1474,7 +1487,7 @@ Thread `01a288e2-bf03-7462-9c46-55861253c6d6` · Model `gpt-6-luna` · Effort me
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 11397702, cached input 11211870, output 69204, reasoning output 33262, total 11466906
 - Duration: 1719300 ms
 - Files recorded: `D:\TwoEars\docs\EVIDENCE.md`, `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\AGENTS.md`, `D:\TwoEars\README.md`, `D:\TwoEars\site\index.html`, `D:\TwoEars\TwoEars.Core\IAudioDeviceCatalog.cs`, `D:\TwoEars\TwoEars.Core\WasapiAudioDeviceCatalog.cs`, `D:\TwoEars\docs\HARDWARE-CHECKLIST.md`, `D:\TwoEars\TwoEars.Core\IAudioRelay.cs`, `D:\TwoEars\TwoEars.Core\WasapiLoopbackRelay.cs`
 - Capabilities recorded: commandExecution, fileChange, mcpToolCall
@@ -1681,7 +1694,7 @@ The preservation commit succeeded as `d5e937c`, `multi-device-experiment` points
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 807617, cached input 799403, output 3796, reasoning output 3295, total 811413
 - Duration: 108418 ms
 - Files recorded: not available
 - Capabilities recorded: commandExecution, sleep
@@ -1718,7 +1731,7 @@ I’m waiting for your choice: lower buffer requests, a copy-only delay slider f
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 1881318, cached input 1874312, output 7708, reasoning output 5065, total 1889026
 - Duration: 187874 ms
 - Files recorded: `D:\TwoEars\TwoEars.Core\WasapiLoopbackRelay.cs`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: fileChange, commandExecution
@@ -1754,7 +1767,7 @@ Commits: `14d266c` — “Lower requested audio buffers to 20 ms”; `6987a91` �
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 3106008, cached input 3040453, output 17496, reasoning output 10342, total 3123504
 - Duration: 477361 ms
 - Files recorded: `D:\TwoEars\TwoEars.Core\RealtimeAudioBuffer.cs`, `D:\TwoEars\TwoEars.Core\WasapiLoopbackRelay.cs`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, webSearch, fileChange, contextCompaction
@@ -1809,7 +1822,7 @@ The work is committed on `main`, which is now four commits ahead of `origin/main
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 568687, cached input 558120, output 5649, reasoning output 3351, total 574336
 - Duration: 142962 ms
 - Files recorded: `D:\TwoEars\TwoEars.Core\WasapiLoopbackRelay.cs`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, fileChange
@@ -1856,7 +1869,7 @@ I recorded the change in the evidence pack. Commits: `116be2e` — `Increase buf
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 223893, cached input 215267, output 3803, reasoning output 2880, total 227696
 - Duration: 84445 ms
 - Files recorded: `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, fileChange
@@ -1890,7 +1903,7 @@ I recorded the unresolved issue in [docs/EVIDENCE.md](/D:/TwoEars/docs/EVIDENCE.
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 247575, cached input 242610, output 4270, reasoning output 3370, total 251845
 - Duration: 90683 ms
 - Files recorded: `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, fileChange
@@ -1914,7 +1927,7 @@ Please try playing audio through the Bluetooth headphones with TwoEars stopped. 
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 869572, cached input 863328, output 3638, reasoning output 1332, total 873210
 - Duration: 143472 ms
 - Files recorded: `D:\TwoEars\TwoEars.Core\WasapiLoopbackRelay.cs`, `D:\TwoEars\TwoEars.Core\RealtimeAudioBuffer.cs`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: fileChange, commandExecution
@@ -1945,7 +1958,7 @@ The solution builds with 0 warnings and 0 errors. `dotnet test` exits successful
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 1061163, cached input 1052119, output 6412, reasoning output 3791, total 1067575
 - Duration: 204314 ms
 - Files recorded: `D:\TwoEars\TwoEars.Core\WasapiLoopbackRelay.cs`, `D:\TwoEars\docs\EVIDENCE.md`
 - Capabilities recorded: commandExecution, fileChange
@@ -1985,7 +1998,7 @@ Commits: `ebc05b2` — `Restore 40 ms device buffer requests`; `04114a9` — `Re
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 5152121, cached input 5057954, output 30689, reasoning output 21547, total 5182810
 - Duration: 707750 ms
 - Files recorded: `D:\TwoEars\docs\EVIDENCE.md`, `D:\TwoEars\site\index.html`, `D:\TwoEars\README.md`, `D:\TwoEars\AGENTS.md`
 - Capabilities recorded: commandExecution, mcpToolCall, fileChange
@@ -2041,7 +2054,7 @@ I’ll record your hardware confirmation against the current 40 ms build, includ
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 9630733, cached input 9525224, output 40329, reasoning output 29192, total 9671062
 - Duration: 1052058 ms
 - Files recorded: `D:\TwoEars\docs\EVIDENCE.md`, `D:\TwoEars\.gitignore`
 - Capabilities recorded: commandExecution, mcpToolCall, contextCompaction, webSearch, fileChange
@@ -2137,7 +2150,7 @@ I checked the public GitHub pages: the v0.1.0 release asset exists and its relea
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 4348949, cached input 4288722, output 29061, reasoning output 12809, total 4378010
 - Duration: 848828 ms
 - Files recorded: `D:\TwoEars\docs\EVIDENCE.md`, `D:\TwoEars\README.md`, `D:\TwoEars\AGENTS.md`
 - Capabilities recorded: commandExecution, fileChange, webSearch, mcpToolCall
@@ -2219,7 +2232,7 @@ I hit a local build restriction: the .NET CLI first couldn’t read its telemetr
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 103662, cached input 99775, output 91, reasoning output 0, total 103753
 - Duration: 4797 ms
 - Files recorded: not available
 - Capabilities recorded: not available
@@ -2243,7 +2256,7 @@ Your app is released separately under **Releases → TwoEars v0.1.1**. The [Netl
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 103768, cached input 103659, output 60, reasoning output 0, total 103828
 - Duration: 4437 ms
 - Files recorded: not available
 - Capabilities recorded: not available
@@ -2261,7 +2274,7 @@ Nothing needs to be added there. **Deployments** shows automated deployments con
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 212208, cached input 207601, output 644, reasoning output 495, total 212852
 - Duration: 17923 ms
 - Files recorded: not available
 - Capabilities recorded: webSearch
@@ -2279,7 +2292,7 @@ Yes—since you’re using Netlify, disable GitHub Pages so GitHub doesn’t kee
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 219258, cached input 217137, output 3066, reasoning output 2349, total 222324
 - Duration: 66535 ms
 - Files recorded: not available
 - Capabilities recorded: commandExecution
@@ -2321,7 +2334,7 @@ I checked all five points against the current repository:
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 15675122, cached input 15555567, output 62602, reasoning output 45993, total 15737724
 - Duration: 1597184 ms
 - Files recorded: `D:\TwoEars\TwoEars.App\MainForm.cs`, `D:\TwoEars\.github\workflows\create-release.yml`, `D:\TwoEars\.github\workflows\validate.yml`, `D:\TwoEars\README.md`, `D:\TwoEars\AGENTS.md`, `D:\TwoEars\docs\EVIDENCE.md`, `D:\TwoEars\TwoEars.Core\AudioRoutingRules.cs`, `D:\TwoEars\TwoEars.Core\AudioVolumeLevels.cs`, `D:\TwoEars\TwoEars.Core\WasapiLoopbackRelay.cs`, `D:\TwoEars\TwoEars.Tests\AudioRoutingRulesTests.cs`, `D:\TwoEars\TwoEars.Tests\AudioVolumeLevelsTests.cs`, `D:\TwoEars\TwoEars.Tests\TwoEars.Tests.csproj`, `D:\TwoEars\TwoEars.Tests\Usings.cs`, `D:\TwoEars\Directory.Build.rsp`, `D:\TwoEars\Directory.Build.props`
 - Capabilities recorded: commandExecution, fileChange, sleep, webSearch, mcpToolCall
@@ -2456,7 +2469,7 @@ Confirmed—I’ll keep the delay slider out. The current Codex thread metadata 
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 236320, cached input 234947, output 592, reasoning output 445, total 236912
 - Duration: 13096 ms
 - Files recorded: not available
 - Capabilities recorded: not available
@@ -2485,7 +2498,7 @@ That information would be public. The Computer Use skill requires me to confirm 
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 1115708, cached input 1070242, output 2967, reasoning output 915, total 1118675
 - Duration: 141921 ms
 - Files recorded: not available
 - Capabilities recorded: mcpToolCall, contextCompaction
@@ -2503,7 +2516,7 @@ I’ll update the public GitHub About box with the description, Netlify link, an
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 2014610, cached input 1873902, output 1600, reasoning output 549, total 2016210
 - Duration: 193886 ms
 - Files recorded: not available
 - Capabilities recorded: mcpToolCall
@@ -2533,7 +2546,7 @@ The GitHub About panel is updated and verified with the two-device description, 
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 12491585, cached input 12173499, output 39264, reasoning output 21109, total 12530849
 - Duration: 1635775 ms
 - Files recorded: `D:\TwoEars\docs\EVIDENCE.md`, `D:\TwoEars\README.md`
 - Capabilities recorded: commandExecution, fileChange, imageView, contextCompaction, mcpToolCall, webSearch
@@ -2648,7 +2661,7 @@ Thread `01a29d63-39a5-7f11-8602-32d71ec0ff0e` · Model `gpt-6-luna` · Effort me
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 116197, cached input 105223, output 835, reasoning output 172, total 117032
 - Duration: 44339 ms
 - Files recorded: not available
 - Capabilities recorded: commandExecution
@@ -2683,7 +2696,7 @@ The workshop list and deadline remain unverified. I couldn’t record a hardware
 
 - Model: gpt-6-luna
 - Reasoning effort: medium
-- Tokens: not available
+- Tokens: input 819192, cached input 788213, output 5585, reasoning output 1481, total 824777
 - Duration: not available
 - Files recorded: not available
 - Capabilities recorded: mcpToolCall
@@ -2770,3 +2783,91 @@ Updated the pack with three TwoEars threads, 94 historical prompts, responses, t
 **Response summary**
 
 Checked account-wide usage and compared the form's stage names. Computer Use stopped before accepted extensions could be verified. No demo was recorded or file uploaded.
+
+
+## Later turns recorded after this pack was compiled
+
+- 01a29d7a-098f-7642-9350-39ffc5095770 · 2026-12-22T11:19:10.802Z · gpt-6-luna · completed — input 1630937, cached input 1596067, output 3332, reasoning output 1031, total 1634269.
+- 01a29d82-08ad-7ef2-94fe-052e7cbb86eb · 2026-12-22T11:27:54.853Z · gpt-6-luna · completed — input 1207394, cached input 1198101, output 3664, reasoning output 1165, total 1211058.
+- 01a29d8d-a29e-7182-8d8c-c478f194cd3f · 2026-12-22T11:40:35.235Z · gpt-6-luna · incomplete (still running at extraction) — input 1004546, cached input 996370, output 2598, reasoning output 410, total 1007144.
+
+## Appendix — token usage
+
+### Extraction method
+
+Read JSONL records with type `token_usage_record`, matching the three TwoEars thread IDs. Group by `turn_id` and take the final `turn_token_usage` in file order. Repeated response IDs are deduplicated for the consistency check. No estimates are used. Missing fields are marked not available.
+
+## Thread 01a27e86-b93a-7533-ad4f-eb24567c7407
+
+Log: `2026\12\16\rollout-2026-12-16T16-34-48-01a27e86-b93a-7533-ad4f-eb24567c7407.jsonl`
+
+| Turn start (UTC) | Turn ID | Model | Input | Cached input | Output | Reasoning output | Total | Status |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| 2026-12-16T11:05:44.205Z | 01a27e87-8f4d-79d2-99c0-cddcfd95acfa | gpt-6-luna | 994477 | 962055 | 19002 | 6428 | 1013479 | completed |
+| 2026-12-16T11:18:11.294Z | 01a27e92-fa1b-7be1-97f1-a173ca93097d | gpt-6-luna | 44271 | 43456 | 113 | 0 | 44384 | completed |
+| 2026-12-16T11:19:06.686Z | 01a27e93-d288-7713-8e09-6c84b09a93b0 | gpt-6-luna | 44689 | 44268 | 142 | 0 | 44831 | completed |
+| 2026-12-16T11:19:42.719Z | 01a27e94-5f3b-71a0-9f0b-3caf2b15a7d4 | gpt-6-luna | 44961 | 44686 | 160 | 0 | 45121 | completed |
+| 2026-12-16T11:20:35.548Z | 01a27e95-2da6-71b3-a62f-7b79dc14d275 | gpt-6-luna | 45141 | 44958 | 120 | 0 | 45261 | completed |
+| 2026-12-16T11:21:54.138Z | 01a27e96-60a8-7170-a061-c6ed472adfe7 | gpt-6-luna | 45292 | 45138 | 594 | 516 | 45886 | completed |
+| 2026-12-16T11:28:42.605Z | 01a27e9c-9c36-77d1-8159-830d21b93281 | gpt-6-luna | 2542023 | 2503279 | 26480 | 11817 | 2568503 | completed |
+| 2026-12-16T11:39:49.684Z | 01a27ea6-ca05-7453-b479-cbc9cadde88e | gpt-6-luna | 84862 | 83919 | 77 | 0 | 84939 | completed |
+| 2026-12-16T11:42:04.780Z | 01a27ea8-d96a-7590-80b2-a080826bbc72 | gpt-6-luna | 769954 | 752420 | 11718 | 5408 | 781672 | completed |
+| 2026-12-16T11:48:03.175Z | 01a27eae-518a-7d62-8aa6-a1124d3e0991 | gpt-6-luna | 3206313 | 3158459 | 15979 | 9998 | 3222292 | completed |
+| 2026-12-16T11:56:36.822Z | 01a27eb6-278d-7550-9a26-983c8e21b5fc | gpt-6-luna | 925326 | 920213 | 2341 | 1198 | 927667 | completed |
+| 2026-12-16T11:59:15.126Z | 01a27eb8-924f-7aa2-be0d-11763b416cc6 | gpt-6-luna | 2975258 | 2957118 | 11827 | 5240 | 2987085 | completed |
+| 2026-12-16T12:04:51.203Z | 01a27ebd-b329-7b32-b2cb-22bd49a49ba3 | gpt-6-luna | 706267 | 701671 | 1691 | 990 | 707958 | completed |
+| 2026-12-16T12:07:49.492Z | 01a27ec0-6bb1-75b2-8e8d-9a2ed626f60a | gpt-6-luna | 713948 | 712707 | 971 | 241 | 714919 | completed |
+| 2026-12-16T12:31:35.011Z | 01a27ed6-2a9a-7572-aa1a-2b073ea7270e | gpt-6-luna | 7338371 | 7252903 | 48872 | 34149 | 7387243 | completed |
+| 2026-12-16T12:59:20.726Z | 01a27eef-9631-7d71-8e12-d17ff422833f | gpt-6-luna | 61505 | 60053 | 406 | 184 | 61911 | completed |
+| 2026-12-16T13:01:21.604Z | 01a27ef1-6f02-7f92-9be0-73d9d7c9d27d | gpt-6-luna | 1205128 | 1174333 | 6840 | 3503 | 1211968 | completed |
+| 2026-12-16T13:06:56.866Z | 01a27ef6-8c1c-7c81-bc2a-d5d8d404509f | gpt-6-luna | 62117 | 61939 | 49 | 0 | 62166 | completed |
+| 2026-12-16T13:07:52.204Z | 01a27ef7-64ce-77b2-a8d4-416cf20b1f80 | gpt-6-luna | 253384 | 251028 | 2609 | 1701 | 255993 | completed |
+| 2026-12-16T13:09:20.122Z | 01a27ef8-bc1d-71d2-98c3-6d2e1a5a0af0 | gpt-6-luna | 13284902 | 13128629 | 79804 | 46858 | 13364706 | completed |
+| 2026-12-16T13:51:04.392Z | 01a27f1e-f059-7e12-8baa-d7a45af7656e | gpt-6-luna | 452618 | 444328 | 1337 | 1019 | 453955 | completed |
+| 2026-12-16T13:55:06.811Z | 01a27f22-a292-7f80-9e15-7e8e14fb387c | gpt-6-luna | 229413 | 228493 | 881 | 797 | 230294 | completed |
+| 2026-12-16T14:22:33.257Z | 01a27f3b-c236-7133-84d5-47e514dbeb68 | gpt-6-luna | 4951142 | 4862316 | 30119 | 11033 | 4981261 | completed |
+| 2026-12-16T14:41:28.253Z | 01a27f4d-1496-7903-8313-634194e68f9f | gpt-6-luna | 1904809 | 1885646 | 11349 | 5253 | 1916158 | completed |
+| 2026-12-16T14:47:33.823Z | 01a27f52-a83a-7802-8de3-c77638b39d1d | gpt-6-luna | 2559716 | 2541020 | 8756 | 4336 | 2568472 | completed |
+| 2026-12-16T15:13:01.425Z | 01a27f69-f74d-76d0-a170-cc125d7d1b67 | gpt-6-luna | 2741602 | 2717356 | 14104 | 8523 | 2755706 | completed |
+| 2026-12-16T15:20:00.518Z | 01a27f70-5cc5-7c11-8245-6c35176f3f58 | gpt-6-luna | 2479141 | 2461972 | 10693 | 6212 | 2489834 | completed |
+| 2026-12-16T15:29:31.393Z | 01a27f79-1381-7620-9bc7-4ece1b12fc24 | gpt-6-luna | 2279274 | 2273840 | 2864 | 1372 | 2282138 | completed |
+
+## Thread 01a288e2-bf03-7462-9c46-55861253c6d6
+
+Log: `2026\12\18\rollout-2026-12-18T16-51-31-01a288e2-bf03-7462-9c46-55861253c6d6.jsonl`
+
+| Turn start (UTC) | Turn ID | Model | Input | Cached input | Output | Reasoning output | Total | Status |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| 2026-12-18T11:21:32.793Z | 01a288e2-c3d9-7871-a26c-52e1d130a889 | gpt-6-luna | 11397702 | 11211870 | 69204 | 33262 | 11466906 | completed |
+| 2026-12-18T11:55:03.310Z | 01a28901-7102-7cf0-b1e9-90ae84e19076 | gpt-6-luna | 807617 | 799403 | 3796 | 3295 | 811413 | completed |
+| 2026-12-18T11:57:18.614Z | 01a28903-8300-75b0-bdb3-66fcee698559 | gpt-6-luna | 1881318 | 1874312 | 7708 | 5065 | 1889026 | completed |
+| 2026-12-18T12:02:18.064Z | 01a28908-14ba-7512-a086-73fc9231dab0 | gpt-6-luna | 3106008 | 3040453 | 17496 | 10342 | 3123504 | completed |
+| 2026-12-18T12:11:47.013Z | 01a28910-c30f-75e1-9d39-30f7ca32f385 | gpt-6-luna | 568687 | 558120 | 5649 | 3351 | 574336 | completed |
+| 2026-12-18T12:16:42.449Z | 01a28915-4554-7841-abc1-39582148dc70 | gpt-6-luna | 223893 | 215267 | 3803 | 2880 | 227696 | completed |
+| 2026-12-18T12:23:00.775Z | 01a2891b-0b2f-74b2-92bd-555d038c5d41 | gpt-6-luna | 247575 | 242610 | 4270 | 3370 | 251845 | completed |
+| 2026-12-18T12:28:26.040Z | 01a28920-01ea-7022-b145-bdb59023e49b | gpt-6-luna | 869572 | 863328 | 3638 | 1332 | 873210 | completed |
+| 2026-12-18T12:32:56.878Z | 01a28924-23e1-7852-98b0-affc41b3e916 | gpt-6-luna | 1061163 | 1052119 | 6412 | 3791 | 1067575 | completed |
+| 2026-12-18T12:45:33.909Z | 01a2892f-b03c-77d0-85de-e2c186e91fc6 | gpt-6-luna | 5152121 | 5057954 | 30689 | 21547 | 5182810 | completed |
+| 2026-12-18T12:57:59.167Z | 01a2893b-0f83-7580-9034-a2a1fa652c45 | gpt-6-luna | 9630733 | 9525224 | 40329 | 29192 | 9671062 | completed |
+| 2026-12-18T13:17:10.016Z | 01a2894c-9f51-7900-8c6a-5eb6e401aa1e | gpt-6-luna | 4348949 | 4288722 | 29061 | 12809 | 4378010 | completed |
+| 2026-12-18T13:34:26.862Z | 01a2895c-7116-7f43-a4f8-f947125a5aba | gpt-6-luna | 103662 | 99775 | 91 | 0 | 103753 | completed |
+| 2026-12-18T13:34:53.663Z | 01a2895c-daae-7683-9ad8-a817091c046b | gpt-6-luna | 103768 | 103659 | 60 | 0 | 103828 | completed |
+| 2026-12-18T13:35:12.909Z | 01a2895d-25e2-7bb0-97cb-54cca77e06f6 | gpt-6-luna | 212208 | 207601 | 644 | 495 | 212852 | completed |
+| 2026-12-18T13:43:50.027Z | 01a28965-0879-78b2-aa9a-68a0ba0f353a | gpt-6-luna | 219258 | 217137 | 3066 | 2349 | 222324 | completed |
+| 2026-12-18T13:46:40.082Z | 01a28967-a1ed-73b3-a649-8383fccfd1c9 | gpt-6-luna | 15675122 | 15555567 | 62602 | 45993 | 15737724 | completed |
+| 2026-12-18T14:14:30.752Z | 01a28981-1fe0-7063-8841-742844866841 | gpt-6-luna | 236320 | 234947 | 592 | 445 | 236912 | completed |
+| 2026-12-18T14:14:59.525Z | 01a28981-9084-7ca1-aeec-72ea50fd8ff2 | gpt-6-luna | 1115708 | 1070242 | 2967 | 915 | 1118675 | completed |
+| 2026-12-18T14:18:21.967Z | 01a28984-a6ff-78e3-b0b3-e65cbee94f9f | gpt-6-luna | 2014610 | 1873902 | 1600 | 549 | 2016210 | completed |
+| 2026-12-18T14:24:14.900Z | 01a2898a-09ca-7562-82c0-c7706315dc84 | gpt-6-luna | 12491585 | 12173499 | 39264 | 21109 | 12530849 | completed |
+
+## Thread 01a29d63-39a5-7f11-8602-32d71ec0ff0e
+
+Log: `2026\12\22\rollout-2026-12-22T16-24-15-01a29d63-39a5-7f11-8602-32d71ec0ff0e.jsonl`
+
+| Turn start (UTC) | Turn ID | Model | Input | Cached input | Output | Reasoning output | Total | Status |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| 2026-12-22T10:54:17.931Z | 01a29d63-4282-7fc3-8d06-25023e07671d | gpt-6-luna | 116197 | 105223 | 835 | 172 | 117032 | completed |
+| 2026-12-22T11:12:01.298Z | 01a29d73-7b73-7322-abf5-a1dfa5e0c66d | gpt-6-luna | 819192 | 788213 | 5585 | 1481 | 824777 | completed |
+| 2026-12-22T11:19:10.802Z | 01a29d7a-098f-7642-9350-39ffc5095770 | gpt-6-luna | 1630937 | 1596067 | 3332 | 1031 | 1634269 | completed |
+| 2026-12-22T11:27:54.853Z | 01a29d82-08ad-7ef2-94fe-052e7cbb86eb | gpt-6-luna | 1207394 | 1198101 | 3664 | 1165 | 1211058 | completed |
+| 2026-12-22T11:40:35.235Z | 01a29d8d-a29e-7182-8d8c-c478f194cd3f | gpt-6-luna | 1004546 | 996370 | 2598 | 410 | 1007144 | incomplete |
