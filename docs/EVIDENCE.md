@@ -8,7 +8,6 @@
 - Thread metadata model: gpt-6-luna
 - Thread metadata effort: medium
 
-Early prompts record the reasoning level as 'unknown / not exposed'; later Codex thread metadata reports 'medium'.
 
 This pack combines the existing eight-stage project record with the available Codex session history. Hardware results in the stage record are user-reported. Historical statements describe the state at the time of recording.
 
