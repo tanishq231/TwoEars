@@ -10,8 +10,6 @@
 - Reasoning output: 373126
 - Total: 129850602
 
-Input includes cached input. Reasoning output is included in output. Do not add cached or reasoning tokens to the total.
-
 ## Transcript summary
 
 - Threads recorded: 3
