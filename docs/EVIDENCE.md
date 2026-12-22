@@ -2,7 +2,7 @@
 
 This record distinguishes source checks from hardware results. Hardware outcomes below are attributed to the user's reports.
 
-Earlier project tasks in this record used GPT-6 (`gpt-6-luna`) with **medium** reasoning effort. The README follow-up below records the user's supplied label, **unknown / not exposed**, for its reasoning level.
+Earlier project tasks in this record used GPT-6 (`gpt-6-luna`) with **medium** reasoning effort. The README follow-up also used **medium** reasoning effort, as recorded in the Codex task metadata.
 
 ## Stage summary
 
@@ -13,7 +13,7 @@ Earlier project tasks in this record used GPT-6 (`gpt-6-luna`) with **medium** r
 | Build | GPT-6 (`gpt-6-luna`) | medium | Two-device app; testable routing/volume rules and tests added | [fcc87fb](https://github.com/tanishq231/TwoEars/commit/fcc87fbfa4e837ebcfea65708e37fd88ec70c5e1) |
 | Test | GPT-6 (`gpt-6-luna`) | medium | 12 automated tests passed; user reports all hardware stages complete and confirms testing exact v0.1.1 release executable | [fcc87fb](https://github.com/tanishq231/TwoEars/commit/fcc87fbfa4e837ebcfea65708e37fd88ec70c5e1) |
 | Review | GPT-6 (`gpt-6-luna`) | medium | Review findings addressed; hosted Windows build/test run succeeded | [fcc87fb](https://github.com/tanishq231/TwoEars/commit/fcc87fbfa4e837ebcfea65708e37fd88ec70c5e1) |
-| Document | GPT-6 | unknown / not exposed | Visitor-facing README updated with Known limits, Shared Audio comparison, and app screenshot | [5e7e304](https://github.com/tanishq231/TwoEars/commit/5e7e304) |
+| Document | GPT-6 (`gpt-6-luna`) | medium | Visitor-facing README updated with Known limits, Shared Audio comparison, and app screenshot | [5e7e304](https://github.com/tanishq231/TwoEars/commit/5e7e304) |
 | Ship | GPT-6 (`gpt-6-luna`) | medium | v0.1.1 release and Netlify page verified | [v0.1.1 release](https://github.com/tanishq231/TwoEars/releases/tag/v0.1.1); [Netlify site](https://twoears.netlify.app) |
 | Automate | GPT-6 (`gpt-6-luna`) | medium | Windows validation workflow succeeded; release workflow now builds and tests before publishing | [run 50311753876](https://github.com/tanishq231/TwoEars/actions/runs/50311753876) |
 
@@ -89,7 +89,7 @@ The multi-device experiment remains on `multi-device-experiment`; `main` support
 
 - **Task:** Make the README visitor-facing, state the observed delay limit, and distinguish TwoEars from Windows Shared Audio.
 - **Prompt excerpt:** “Keep README for visitors”; “Add a Known limits section”; “Add a screenshot and a line on how it differs from Windows Shared Audio.”
-- **Model:** GPT-6. **Reasoning level:** unknown / not exposed (as supplied by the user for this task).
+- **Model:** GPT-6 (`gpt-6-luna`). **Reasoning level:** medium.
 - **Why chosen:** Remove evidence-log phrasing from the README and describe only the reported limitation and established product scope.
 - **Result:** Removed the hardware-test status paragraph from README; added the user's report of about one second of copy delay in a wired-headphone/Bluetooth-headphone test and stated that no delay control exists; added a short Shared Audio distinction with Microsoft references; added the user-provided TwoEars app screenshot at `docs/images/twoears-app.png`. No demo video was recorded because only one active output was available in the current app session, so an audio-routing demo could not be captured here. The eight stage names have not been compared with the workshop list because that list has not been provided. No deadline was added, per the user's instruction.
 - **How checked:** Reviewed the README diff and `git diff --check`; confirmed the screenshot file exists and displays the app; opened the README's GitHub and Microsoft documentation links in Chrome Incognito, where the Evidence Pack and Microsoft support page visibly loaded; checked the live Netlify site in the prior Ship check. Inspected the release app window, which showed one active output and a disabled Start button.

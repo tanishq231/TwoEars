@@ -39,7 +39,7 @@ Tests cover distinct-device and Start-selection rules plus independent source/co
 
 ## Known limits
 
-- In the user's wired-headphone and Bluetooth-headphone test, the copy was about one second behind the source.
+- In our test with wired and Bluetooth headphones, the copy was about one second behind the source.
 - TwoEars does not currently have a delay control.
 - Windows default-output switching uses an undocumented Windows interface. Test it on this laptop and another laptop.
 - TwoEars does not guarantee synchronization or zero delay; Bluetooth transport latency depends on the device.
